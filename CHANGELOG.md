@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.0 — unreleased
+## 1.7.0 — 2026-12-08
 
 - Fix theme colors on Qt 6.12, which Omarchy 4.6 ships. Qt 6.12 adds a `Color` type of its own that hid Omarchy's, so the warning badge's "!" took the wrong color, the status pill and the newer-CLI note lost their accent, and a replacement bar's panel lost its colors. The checks now fail on QML warnings from the plugin, and run Omarchy's `omarchy agent look plugin` preview when a display is on.
 - Require Proton VPN CLI 1.1.1, the newest on Omarchy's package mirror, and test against its real output. An older CLI shows a warning to update the system and a newer one a warning that it is untested; neither blocks anything.
