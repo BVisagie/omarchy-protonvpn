@@ -1,0 +1,6 @@
+Wired connection 1:802-3-ethernet:enp0s20f0u2c2:activated:1796730731
+Home WiFi:802-11-wireless:wlp0s20f3:activated:1796730734
+ProtonVPN NL#86:vpn:wlp0s20f3:activated:1796759323
+pvpn-killswitch-ipv6:dummy:ipv6leakintrf0:activated:1796759323
+proton0:tun:proton0:activated:1796759325
+lo:loopback:lo:activated:1796730728

@@ -9,11 +9,11 @@ protonvpn status
 protonvpn countries list
 ```
 
-The recorded parser fixtures target CLI versions 1.0.1 through 1.0.5. Versions outside that range receive a non-blocking compatibility warning; malformed status output still activates the existing stale-state safety gate.
+The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its recorded parser fixtures come from that version. An older CLI gets a warning to update the system, and a newer one a warning that it has not been tested yet. Neither blocks anything; malformed status output still activates the existing stale-state safety gate.
 
 **CLI not installed.** Choose **Install Proton VPN CLI** in the panel, or run `omarchy install app "Proton VPN CLI" proton-vpn-cli`. The bar tooltip reads “Proton VPN CLI not installed.”
 
-**Sign-in required.** Choose **Sign in** in the panel, or run `protonvpn signin USERNAME` in a terminal. With a security key on CLI 1.0.5, add `--totp` to use an authenticator code instead.
+**Sign-in required.** Choose **Sign in** in the panel, or run `protonvpn signin USERNAME` in a terminal. With a security key, add `--totp` to use an authenticator code instead.
 
 **No internet after a drop.** If the panel says Kill Switch is blocking traffic, that is Kill Switch working. Connect again, or set Kill Switch to Off.
 
@@ -54,5 +54,5 @@ The recorded parser fixtures target CLI versions 1.0.1 through 1.0.5. Versions o
 - `protonvpn status` runs on a timer only while a panel is open. Each run starts Python and opens a new keyring connection, so with every panel closed it runs only at start-up, when the NetworkManager link changes, and after an action. If `nmcli` is unavailable, it keeps polling on the timer. The bar icon keeps following the tunnel through the read-only link probe, but a sign-out or a newly opened desktop app is noticed only when you open the panel or the link changes.
 - The Proton CLI sometimes crashes while exiting, after printing its full output. Read-only commands (`status`, `countries list`, `cities list`, `config list`) accept that output when it parses. Settings must list every known key, and country or city lists from a crashed run are fetched again next time. Connect, disconnect, and setting changes never do.
 - Desktop notifications are never sent while the panel is open.
-- The tunnel check covers WireGuard tunnels on a `proton0`-style device, the CLI's default; the panel does not follow OpenVPN tunnels. It reads routes and resolver state, so it cannot see a block in the firewall: while Proton's opt-in firewall Kill Switch service runs, or the system bus cannot be read, IPv6 cannot be judged and shows no warning. DNS can be judged only when `/etc/resolv.conf` points at systemd-resolved's stub resolver (its `stub` or `static` mode). Tailscale and other changes NetworkManager does not report show within a minute.
+- The tunnel check, traffic rates, and the stall warning cover tunnels on Proton's `proton0` device: WireGuard, the CLI's default, and the protun protocols (WireGuard UDP, WireGuard TCP, Stealth, Smart) that some free accounts get. An OpenVPN tunnel, on `tun0`, is followed only for connects and drops. It reads routes and resolver state, so it cannot see a block in the firewall: while Proton's opt-in firewall Kill Switch service runs, or the system bus cannot be read, IPv6 cannot be judged and shows no warning. DNS can be judged only when `/etc/resolv.conf` points at systemd-resolved's stub resolver (its `stub` or `static` mode). Tailscale and other changes NetworkManager does not report show within a minute.
 - Changing Kill Switch while connected leaves you unprotected for a few seconds during the reconnect. That is why the panel asks first.

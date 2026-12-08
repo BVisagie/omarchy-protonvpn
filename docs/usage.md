@@ -24,7 +24,7 @@ CONNECT has Mode on its own row and the place, Country and City or a Server ID, 
 
 Country and city lists come from `protonvpn countries list` and `protonvpn cities list`. Server IDs are entered as text because the CLI does not expose a machine-readable server list; Proton publishes IDs at [the account WireGuard server list](https://account.proton.me/vpn/WireGuard).
 
-SETTINGS shows NetShield on its own row, the switches in two columns, and the CLI on a footer line. Settings cover every value exposed by `protonvpn config` on the tested CLI 1.0.1–1.0.5 range: NetShield, Kill Switch, port forwarding, custom DNS, VPN Accelerator, moderate NAT, IPv6, and anonymous crash reports. Changing Kill Switch while connected asks first, with Cancel selected. Confirming disconnects, changes the setting, and reconnects to the same target. If Proton rejects the change, the panel still reconnects and shows the error. IPv6 and custom DNS need a new VPN connection to apply. Custom DNS is validated locally and passed as one `--dns` argument.
+SETTINGS shows NetShield on its own row, the switches in two columns, and the CLI on a footer line. Settings cover every value exposed by `protonvpn config` on CLI 1.1.1: NetShield, Kill Switch, port forwarding, custom DNS, VPN Accelerator, moderate NAT, IPv6, and anonymous crash reports. Changing Kill Switch while connected asks first, with Cancel selected. Confirming disconnects, changes the setting, and reconnects to the same target. If Proton rejects the change, the panel still reconnects and shows the error. IPv6 and custom DNS need a new VPN connection to apply. Custom DNS is validated locally and passed as one `--dns` argument.
 
 With Kill Switch on, a drop leaves internet traffic blocked until the VPN reconnects. The panel reads that from NetworkManager's active connections: the bar icon turns urgent and the panel says traffic is blocked, so you know to connect again or turn Kill Switch off.
 
@@ -92,13 +92,15 @@ The panel answers Omarchy shell IPC on the target `io.github.BVisagie.protonvpn`
 | `status` | The tooltip text |
 | `statusJson` | State, server, location, load, protocol, exit IP, connection start, Kill Switch, NetShield, warnings, and the tunnel check as JSON: `routing` gives the latest reading of `ipv4`, `ipv6`, and `dns` as `ok`, `blocked`, `none`, `leak`, or `unknown`, and `leaks` lists only the confirmed leaks |
 
-The connect and disconnect functions do nothing while a command is running or status is not healthy; `connectFastest` and `connectTo` print why. For example, in `~/.config/hypr/bindings.conf`, using keys that are free in your setup:
+The connect and disconnect functions do nothing while a command is running or status is not healthy; `connectFastest` and `connectTo` print why. For example, in `~/.config/hypr/bindings.lua`, using keys that are free in your setup:
 
+```lua
+o.bind("SUPER + ALT + V", "Proton VPN panel", { ipc = "io.github.BVisagie.protonvpn.toggle" })
+o.bind("SUPER + ALT + SHIFT + V", "Proton VPN connect", { ipc = "io.github.BVisagie.protonvpn.connectVpn" })
+o.bind("SUPER + ALT + CTRL + V", "Proton VPN to Switzerland", "omarchy-shell io.github.BVisagie.protonvpn connectTo CH")
 ```
-bindd = SUPER ALT, V, Proton VPN panel, exec, omarchy-shell io.github.BVisagie.protonvpn toggle
-bindd = SUPER ALT SHIFT, V, Proton VPN connect, exec, omarchy-shell io.github.BVisagie.protonvpn connectVpn
-bindd = SUPER ALT CTRL, V, Proton VPN to Switzerland, exec, omarchy-shell io.github.BVisagie.protonvpn connectTo CH
-```
+
+`{ ipc = "<target>.<function>" }` calls a function that takes no argument; a call with one, such as `connectTo`, runs `omarchy-shell` as a command. `omarchy menu keybindings --print` lists the keys already taken.
 
 `statusJson` suits scripts and status lines:
 

@@ -521,3 +521,15 @@ describe("QML scheduler contract", () => {
     assert.doesNotMatch(panel, /dnsEnabled\(\) \|\| root\.focusSection === "dns"/)
   })
 })
+
+describe("Omarchy singletons", () => {
+  // Qt 6.12 adds a QtQuick Color singleton (rgba, blend, tint, ...) that
+  // shadows Omarchy's, so a bare Color.foreground reads undefined there.
+  it("reads theme colors through the qualified Commons.Color", () => {
+    for (const name of ["Panel.qml", "Service.qml", "ProtonVpnIcon.qml"]) {
+      const code = read(name).replace(/\/\/.*$/gm, "")
+      assert.doesNotMatch(code, /(^|[^.\w])Color\.\w/m, name + " uses a bare Color")
+      if (/Commons\.Color\./.test(code)) assert.match(code, /^import qs\.Commons as Commons$/m, name)
+    }
+  })
+})

@@ -1,14 +1,15 @@
 # Release checklist
 
-`./scripts/check.sh` cannot load the widget: Quickshell and Omarchy imports only
-resolve inside `omarchy-shell`. Before tagging a release, load it in a real bar.
+`./scripts/check.sh` and `./scripts/load-smoke.sh` load the widget only in a
+throwaway Quickshell instance or a preview window, never in the running bar.
+Before tagging a release, load it in a real bar.
 
 1. Run `./scripts/check.sh`. It must end with "All checks passed."
    Then run `./scripts/load-smoke.sh`, which loads the service and panel in a
-   throwaway Quickshell instance and fails on QML errors. It runs only
-   read-only probes (Proton, NetworkManager, a `git status` of the checkout,
-   and with a tunnel up the routing check, which can notify about a leak it
-   finds).
+   throwaway Quickshell instance and fails on QML errors and on the plugin's
+   own QML warnings. It runs only read-only probes (Proton, NetworkManager, a
+   `git status` of the checkout, and with a tunnel up the routing check, which
+   can notify about a leak it finds).
 2. Install the branch over the plugin, for example by checking it out in
    `~/.config/omarchy/plugins/io.github.BVisagie.protonvpn/`. Saving there
    reloads the widget. Reloading the widget leaves an existing tunnel up.
@@ -35,7 +36,19 @@ resolve inside `omarchy-shell`. Before tagging a release, load it in a real bar.
 5. Switch Setup > Language to another language and back; the panel follows
    without a restart.
 6. Try a vertical bar (`omarchy bar position left`) and move it back.
-7. Every merge to `main` reaches installs, so any pull request that changes
+7. Check what the shell around the plugin changes:
+   - the bar icon and label read clearly on a transparent bar
+     (`"bar": { "background": "none" }` in `shell.json`, the default on new
+     installs);
+   - with `connectOnLogin` on, a reboot through the login screen connects once,
+     and a shell reload afterwards (`omarchy restart shell`) does not connect
+     again;
+   - `omarchy plugin update io.github.BVisagie.protonvpn` while connected
+     reloads the widget without running a Proton command twice, and the next
+     action still runs (the runner's lock was released);
+   - with two monitors, both bar widgets show the same state, and an action
+     from one updates the other.
+8. Every merge to `main` reaches installs, so any pull request that changes
    shipped code bumps the version: `manifest.json`, `VERSION` in `Model.js`, and
    `CHANGELOG.md` together. After merging, date the changelog entry, then tag
    that commit `v<version>`.

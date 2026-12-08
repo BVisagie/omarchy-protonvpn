@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.Commons
+import qs.Commons as Commons
 
 // Monochrome Proton VPN mark from the official 36×36 SVG, fitted to the
 // bar/panel slot. Theme color only — no Proton gradient — so it tracks
@@ -14,8 +15,8 @@ Item {
   id: root
 
   property real iconSize: Style.font.icon
-  property color color: Color.foreground
-  property color badgeColor: Color.urgent
+  property color color: Commons.Color.foreground
+  property color badgeColor: Commons.Color.urgent
   property bool crossed: false
   property bool warning: false
 
@@ -136,7 +137,7 @@ Item {
       width: badge.strokeWidth
       height: badge.height * 0.34
       radius: width / 2
-      color: Color.background
+      color: Commons.Color.background
       anchors.horizontalCenter: parent.horizontalCenter
       y: badge.height * 0.20
     }
@@ -146,7 +147,7 @@ Item {
       width: badge.strokeWidth
       height: width
       radius: width / 2
-      color: Color.background
+      color: Commons.Color.background
       anchors.horizontalCenter: parent.horizontalCenter
       y: badge.height * 0.62
     }
