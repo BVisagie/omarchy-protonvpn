@@ -1,6 +1,6 @@
 var PLUGIN_ID = "io.github.BVisagie.protonvpn"
 // tests/manifest.test.js keeps this equal to manifest.json's version.
-var VERSION = "1.6.0"
+var VERSION = "1.7.0"
 var CLI_PACKAGE = "proton-vpn-cli"
 // The CLI this plugin needs, and the newest it is tested with. Omarchy
 // installs from its own stable mirror, which can trail Arch's extra, so

@@ -36,7 +36,19 @@ Before tagging a release, load it in a real bar.
 5. Switch Setup > Language to another language and back; the panel follows
    without a restart.
 6. Try a vertical bar (`omarchy bar position left`) and move it back.
-7. Every merge to `main` reaches installs, so any pull request that changes
+7. Check what the shell around the plugin changes:
+   - the bar icon and label read clearly on a transparent bar
+     (`"bar": { "background": "none" }` in `shell.json`, the default on new
+     installs);
+   - with `connectOnLogin` on, a reboot through the login screen connects once,
+     and a shell reload afterwards (`omarchy restart shell`) does not connect
+     again;
+   - `omarchy plugin update io.github.BVisagie.protonvpn` while connected
+     reloads the widget without running a Proton command twice, and the next
+     action still runs (the runner's lock was released);
+   - with two monitors, both bar widgets show the same state, and an action
+     from one updates the other.
+8. Every merge to `main` reaches installs, so any pull request that changes
    shipped code bumps the version: `manifest.json`, `VERSION` in `Model.js`, and
    `CHANGELOG.md` together. After merging, date the changelog entry, then tag
    that commit `v<version>`.
