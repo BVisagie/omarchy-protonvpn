@@ -1,0 +1,276 @@
+[
+ {
+  "fallbackServers": [
+   {
+    "addressString": "9.9.9.9",
+    "address": [
+     9,
+     9,
+     9,
+     9
+    ],
+    "family": 2,
+    "port": 53,
+    "name": "dns.quad9.net",
+    "accessible": true
+   },
+   {
+    "addressString": "2620:fe::9",
+    "address": [
+     38,
+     32,
+     0,
+     254,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     9
+    ],
+    "family": 10,
+    "port": 53,
+    "name": "dns.quad9.net",
+    "accessible": true
+   },
+   {
+    "addressString": "1.1.1.1",
+    "address": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "family": 2,
+    "port": 53,
+    "name": "cloudflare-dns.com",
+    "accessible": true
+   },
+   {
+    "addressString": "2606:4700:4700::1111",
+    "address": [
+     38,
+     6,
+     71,
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     17,
+     17
+    ],
+    "family": 10,
+    "port": 53,
+    "name": "cloudflare-dns.com",
+    "accessible": true
+   },
+   {
+    "addressString": "8.8.8.8",
+    "address": [
+     8,
+     8,
+     8,
+     8
+    ],
+    "family": 2,
+    "port": 53,
+    "name": "dns.google",
+    "accessible": true
+   },
+   {
+    "addressString": "2001:4860:4860::8888",
+    "address": [
+     32,
+     1,
+     72,
+     96,
+     72,
+     96,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     136,
+     136
+    ],
+    "family": 10,
+    "port": 53,
+    "name": "dns.google",
+    "accessible": true
+   }
+  ],
+  "negativeTrustAnchors": [
+   "home.arpa",
+   "10.in-addr.arpa",
+   "16.172.in-addr.arpa",
+   "17.172.in-addr.arpa",
+   "18.172.in-addr.arpa",
+   "19.172.in-addr.arpa",
+   "20.172.in-addr.arpa",
+   "21.172.in-addr.arpa",
+   "22.172.in-addr.arpa",
+   "23.172.in-addr.arpa",
+   "24.172.in-addr.arpa",
+   "25.172.in-addr.arpa",
+   "26.172.in-addr.arpa",
+   "27.172.in-addr.arpa",
+   "28.172.in-addr.arpa",
+   "29.172.in-addr.arpa",
+   "30.172.in-addr.arpa",
+   "31.172.in-addr.arpa",
+   "170.0.0.192.in-addr.arpa",
+   "171.0.0.192.in-addr.arpa",
+   "168.192.in-addr.arpa",
+   "d.f.ip6.arpa",
+   "ipv4only.arpa",
+   "resolver.arpa",
+   "corp",
+   "home",
+   "internal",
+   "intranet",
+   "lan",
+   "local",
+   "private",
+   "test"
+  ],
+  "dnssecSupported": false,
+  "dnssec": "no",
+  "dnsOverTLS": "no",
+  "llmnr": "no",
+  "mDNS": "no",
+  "resolvConfMode": "stub",
+  "scopes": [
+   {
+    "protocol": "dns",
+    "dnssec": "no",
+    "dnsOverTLS": "no"
+   }
+  ]
+ },
+ {
+  "ifname": "enp0s20f0u2c2",
+  "ifindex": 2,
+  "defaultRoute": false,
+  "dnssecSupported": false,
+  "dnssec": "no",
+  "dnsOverTLS": "no",
+  "llmnr": "no",
+  "mDNS": "no"
+ },
+ {
+  "ifname": "proton0",
+  "ifindex": 5,
+  "defaultRoute": true,
+  "currentServer": {
+   "addressString": "10.2.0.1",
+   "address": [
+    10,
+    2,
+    0,
+    1
+   ],
+   "family": 2,
+   "port": 53,
+   "ifindex": 5,
+   "accessible": true
+  },
+  "servers": [
+   {
+    "addressString": "10.2.0.1",
+    "address": [
+     10,
+     2,
+     0,
+     1
+    ],
+    "family": 2,
+    "port": 53,
+    "ifindex": 5,
+    "accessible": true
+   },
+   {
+    "addressString": "2a07:b944::2:1",
+    "address": [
+     42,
+     7,
+     185,
+     68,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     0,
+     1
+    ],
+    "family": 10,
+    "port": 53,
+    "ifindex": 5,
+    "accessible": true
+   }
+  ],
+  "searchDomains": [
+   {
+    "name": ".",
+    "routeOnly": true,
+    "ifindex": 5
+   }
+  ],
+  "dnssecSupported": false,
+  "dnssec": "no",
+  "dnsOverTLS": "no",
+  "llmnr": "no",
+  "mDNS": "no",
+  "scopes": [
+   {
+    "protocol": "dns",
+    "ifindex": 5,
+    "ifname": "proton0",
+    "dnssec": "no",
+    "dnsOverTLS": "no"
+   }
+  ]
+ },
+ {
+  "ifname": "wlp0s20f3",
+  "ifindex": 3,
+  "defaultRoute": false,
+  "dnssecSupported": false,
+  "dnssec": "no",
+  "dnsOverTLS": "no",
+  "llmnr": "no",
+  "mDNS": "no"
+ },
+ {
+  "ifname": "ipv6leakintrf0",
+  "ifindex": 6,
+  "defaultRoute": false,
+  "dnssecSupported": false,
+  "dnssec": "no",
+  "dnsOverTLS": "no",
+  "llmnr": "no",
+  "mDNS": "no"
+ }
+]

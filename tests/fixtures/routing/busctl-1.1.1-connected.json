@@ -1,0 +1,1 @@
+[{"name": "me.proton.vpn.kill_switch", "pid": null, "process": null, "user": null, "connection": "(activatable)", "unit": null, "session": null, "description": null}, {"name": "me.proton.vpn.split_tunneling", "pid": 107797, "process": "python3", "user": "root", "connection": ":1.274", "unit": "proton.VPN.service", "session": null, "description": null}]

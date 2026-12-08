@@ -65,24 +65,31 @@ describe("status parsing", () => {
 })
 
 describe("CLI compatibility", () => {
-  it("recognizes the supported 1.0.1, 1.0.3, and 1.0.5 help banners", () => {
-    const oldCli = Model.parseCliHelp(fixture("cli-help-1.0.1.txt"))
-    const archCli = Model.parseCliHelp(fixture("cli-help-1.0.3.txt"))
-    const upstreamCli = Model.parseCliHelp(fixture("cli-help-1.0.5.txt"))
-    assert.equal(oldCli.version, "1.0.1")
-    assert.equal(archCli.version, "1.0.3")
-    assert.equal(upstreamCli.version, "1.0.5")
-    for (const cli of [oldCli, archCli, upstreamCli]) assert.equal(cli.support, "tested", cli.version)
-    assert.equal(upstreamCli.commands.includes("servers"), true)
-    assert.equal(Model.compatibilityWarning(archCli), "")
-    assert.equal(Model.compatibilityWarning(upstreamCli), "")
-    assert.equal(Model.parseCliHelp("Proton VPN command-line interface 1.0.6\n").support, "untested")
+  it("recognizes the 1.1.1 help banner and every command it lists", () => {
+    const cli = Model.parseCliHelp(fixture("cli-help-1.1.1.txt"))
+    assert.equal(cli.version, "1.1.1")
+    assert.equal(cli.support, "tested")
+    assert.deepEqual(cli.commands, ["signin", "signout", "info", "connect", "disconnect", "status", "servers", "countries", "cities", "config"])
+    assert.equal(Model.compatibilityWarning(cli), "")
+  })
+
+  it("reads commands only from the command list, not the usage examples", () => {
+    // 1.1.1's help adds examples such as "protonvpn connect --country US".
+    const examplesOnly = "Usage: protonvpn\n  Examples:\n    protonvpn connect   # Connect\n    protonvpn config list\n 1.1.1\n"
+    assert.deepEqual(Model.parseCliHelp(examplesOnly).commands, [])
+  })
+
+  it("asks to update a CLI older than the one the plugin needs", () => {
+    const older = Model.parseCliHelp("Proton VPN command-line interface 1.0.5\n  status  Show status\n")
+    assert.equal(older.support, "older")
+    assert.equal(Model.compatibilityWarning(older), "Proton VPN CLI 1.0.5 is older than 1.1.1, which this plugin needs. Update the system to get it.")
   })
 
   it("warns without blocking unknown or future versions", () => {
-    const future = Model.parseCliHelp("Proton VPN command-line interface 1.1.0\n  status  Show status\n")
-    assert.equal(future.support, "untested")
-    assert.match(Model.compatibilityWarning(future), /outside the tested/i)
+    const future = Model.parseCliHelp("Proton VPN command-line interface 1.1.2\n  status  Show status\n")
+    assert.equal(future.support, "newer")
+    assert.equal(Model.compatibilityWarning(future), "Proton VPN CLI 1.1.2 is newer than 1.1.1, the version this plugin is tested with.")
+    assert.equal(Model.parseCliHelp("Proton VPN command-line interface 1.10.0\n").support, "newer")
     assert.match(Model.compatibilityWarning(Model.parseCliHelp("Usage: protonvpn")), /identify/i)
   })
 })
@@ -378,7 +385,7 @@ describe("location tables", () => {
 })
 
 describe("configuration parsing", () => {
-  it("parses every 1.0.1 setting", () => {
+  it("parses every setting", () => {
     const parsed = Model.parseConfigList(fixture("config-list.txt"))
     assert.equal(parsed.ok, true)
     Model.CONFIG_SETTINGS.forEach((setting) => {
@@ -851,6 +858,49 @@ describe("protocol names", () => {
     assert.deepEqual(["wireguard", "openvpn-udp", "OpenVPN-TCP", "WireGuard", "something-new", ""].map(Model.protocolName),
       ["WireGuard", "OpenVPN UDP", "OpenVPN TCP", "WireGuard", "something-new", ""])
     assert.equal(Model.heroDetail({ state: "connected", status: { protocol: "wireguard" } }), "WireGuard")
+  })
+
+  it("names the protun protocols as Proton's apps do", () => {
+    assert.deepEqual(["protun-udp", "protun-tcp", "protun-tls", "protun-smart", "protun-next"].map(Model.protocolName),
+      ["WireGuard UDP", "WireGuard TCP", "Stealth", "Smart", "protun-next"])
+  })
+})
+
+// Captured from proton-vpn-cli 1.1.1 on Omarchy 4.6, connected to a paid
+// account's fastest server; the Wi-Fi name and exit IP are replaced.
+describe("Proton VPN CLI 1.1.1 captures", () => {
+  it("reads a connection, its status, and its lowercase protocol", () => {
+    const outcome = Model.parseConnectOutcome(fixture("connect-success-1.1.1.txt"))
+    assert.deepEqual(outcome, { server: "NL#86", location: "Amsterdam, Netherlands", exitIp: "203.0.113.86", portForwarding: "" })
+    const view = Model.classifyProbe(probe({ exitCode: 0, stdout: fixture("status-connected-1.1.1.txt") }))
+    assert.equal(view.state, "connected")
+    assert.deepEqual([view.status.server, view.status.location, view.status.load, view.status.protocol],
+      ["NL#86", "Amsterdam, Netherlands", 55, "wireguard"])
+    assert.equal(Model.heroDetail({ state: "connected", status: view.status }), "WireGuard")
+  })
+
+  it("finds the WireGuard tunnel among NetworkManager's connections, loopback included", () => {
+    const link = Model.parseActiveVpn(fixture("nmcli-active-1.1.1.txt"))
+    assert.deepEqual([link.active, link.server, link.device, link.type, link.killSwitch], [true, "NL#86", "proton0", "wireguard", false])
+    assert.equal(link.sinceMs, 1796759323000)
+  })
+
+  it("names a VPN plugin tunnel by its Proton connection, not the device's", () => {
+    // Synthetic: a protun connection is a vpn connection on the physical
+    // device plus a tun connection on proton0, as NetworkManager lists any
+    // VPN plugin connection.
+    const link = Model.parseActiveVpn(fixture("nmcli-active-protun.txt"))
+    assert.deepEqual([link.active, link.name, link.server, link.device, link.type], [true, "ProtonVPN NL#86", "NL#86", "proton0", "tun"])
+    assert.equal(link.sinceMs, 1796759323000)
+    // Without a ProtonVPN connection the device's own name stays.
+    assert.equal(Model.parseActiveVpn("proton0:tun:proton0:activated").server, "proton0")
+  })
+
+  it("finds IPv4, IPv6, and DNS inside the tunnel", () => {
+    const run = (name) => ({ exitCode: 0, stdout: fixture(path.join("routing", name)), stderr: "" })
+    const verdict = Model.routingVerdict({ ipv4: run("route4-connected-1.1.1.json"), ipv6: run("route6-connected-1.1.1.json"),
+      dns: run("resolved-connected-1.1.1.json"), firewall: run("busctl-1.1.1-connected.json") }, "proton0")
+    assert.deepEqual(verdict, { ipv4: "ok", ipv6: "ok", dns: "ok", leaks: [] })
   })
 })
 

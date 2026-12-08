@@ -9,11 +9,11 @@ protonvpn status
 protonvpn countries list
 ```
 
-The recorded parser fixtures target CLI versions 1.0.1 through 1.0.5. Versions outside that range receive a non-blocking compatibility warning; malformed status output still activates the existing stale-state safety gate.
+The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its recorded parser fixtures come from that version. An older CLI gets a warning to update the system, and a newer one a warning that it has not been tested yet. Neither blocks anything; malformed status output still activates the existing stale-state safety gate.
 
 **CLI not installed.** Choose **Install Proton VPN CLI** in the panel, or run `omarchy install app "Proton VPN CLI" proton-vpn-cli`. The bar tooltip reads “Proton VPN CLI not installed.”
 
-**Sign-in required.** Choose **Sign in** in the panel, or run `protonvpn signin USERNAME` in a terminal. With a security key on CLI 1.0.5, add `--totp` to use an authenticator code instead.
+**Sign-in required.** Choose **Sign in** in the panel, or run `protonvpn signin USERNAME` in a terminal. With a security key, add `--totp` to use an authenticator code instead.
 
 **No internet after a drop.** If the panel says Kill Switch is blocking traffic, that is Kill Switch working. Connect again, or set Kill Switch to Off.
 

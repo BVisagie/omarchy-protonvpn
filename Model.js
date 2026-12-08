@@ -2,8 +2,11 @@ var PLUGIN_ID = "io.github.BVisagie.protonvpn"
 // tests/manifest.test.js keeps this equal to manifest.json's version.
 var VERSION = "1.6.0"
 var CLI_PACKAGE = "proton-vpn-cli"
-var MIN_TESTED_CLI_VERSION = "1.0.1"
-var MAX_TESTED_CLI_VERSION = "1.0.5"
+// The CLI this plugin needs, and the newest it is tested with. Omarchy
+// installs from its own stable mirror, which can trail Arch's extra, so
+// these follow what that mirror ships.
+var MIN_TESTED_CLI_VERSION = "1.1.1"
+var MAX_TESTED_CLI_VERSION = "1.1.1"
 var OUTPUT_CAP = 400
 var MESSAGE_CAP = 160
 var SIGNIN_COMMAND = "protonvpn signin USERNAME"
@@ -314,8 +317,9 @@ function parseCliHelp(raw) {
   }
   var support = "unknown"
   if (version !== "") {
-    support = compareVersions(version, MIN_TESTED_CLI_VERSION) >= 0
-      && compareVersions(version, MAX_TESTED_CLI_VERSION) <= 0 ? "tested" : "untested"
+    if (compareVersions(version, MIN_TESTED_CLI_VERSION) < 0) support = "older"
+    else if (compareVersions(version, MAX_TESTED_CLI_VERSION) > 0) support = "newer"
+    else support = "tested"
   }
   return { version: version, commands: commands, support: support }
 }
@@ -324,7 +328,10 @@ function compatibilityWarning(cli, loc) {
   var info = cli || {}
   if (info.support === "tested") return ""
   if (String(info.version || "") === "") return say(loc, "compat.unknown", "Could not identify the Proton VPN CLI version. Core controls remain available.")
-  return fill(say(loc, "compat.untested", "Proton VPN CLI %1 is outside the tested %2–%3 range."), info.version, MIN_TESTED_CLI_VERSION, MAX_TESTED_CLI_VERSION)
+  // Neither blocks anything: the CLI's output has not changed across these
+  // versions, and malformed output still trips the stale-state gate.
+  if (info.support === "older") return fill(say(loc, "compat.older", "Proton VPN CLI %1 is older than %2, which this plugin needs. Update the system to get it."), info.version, MIN_TESTED_CLI_VERSION)
+  return fill(say(loc, "compat.newer", "Proton VPN CLI %1 is newer than %2, the version this plugin is tested with."), info.version, MAX_TESTED_CLI_VERSION)
 }
 
 var TUNNEL_DEVICE = /^proton\d*$/i
@@ -339,9 +346,17 @@ function isTunnelDevice(name) {
 var KILL_SWITCH_CONNECTION = /^pvpn-killswitch(?:-perm)?$/
 var KILL_SWITCH_BLOCKING_STATES = [STATES.disconnected, STATES.checking, STATES.stale]
 
+// WireGuard is one connection on the proton0 device. A NetworkManager VPN
+// plugin connection, such as Proton's "protun" (the default for some free
+// accounts from proton-vpn-api-core 6.1), is two: "ProtonVPN NL#86" of type
+// vpn on the physical device, and a generated "proton0" of type tun on
+// proton0. The device comes from the second and the server from the first.
+var PROTON_CONNECTION = /^ProtonVPN\b/i
+
 function parseActiveVpn(raw) {
   var lines = normalizeOutput(raw).split("\n")
   var tunnel = null
+  var named = null
   var killSwitch = false
   for (var i = 0; i < lines.length; i++) {
     var line = String(lines[i] || "").trim()
@@ -361,9 +376,10 @@ function parseActiveVpn(raw) {
       killSwitch = true
       continue
     }
+    if (!TUNNEL_TYPES[String(type).toLowerCase()]) continue
+    if (!named && PROTON_CONNECTION.test(name)) named = { name: name, sinceMs: since > 0 ? since * 1000 : 0 }
     if (tunnel) continue
     if (!TUNNEL_DEVICE.test(device)) continue
-    if (!TUNNEL_TYPES[String(type).toLowerCase()]) continue
     tunnel = {
       active: true,
       name: name,
@@ -372,6 +388,11 @@ function parseActiveVpn(raw) {
       type: type,
       sinceMs: since > 0 ? since * 1000 : 0
     }
+  }
+  if (tunnel && named && !PROTON_CONNECTION.test(tunnel.name)) {
+    tunnel.name = named.name
+    tunnel.server = named.name.replace(/^ProtonVPN[\s:]+/i, "").trim()
+    if (named.sinceMs > 0) tunnel.sinceMs = named.sinceMs
   }
   var result = tunnel || { active: false, name: "", server: "", device: "", type: "", sinceMs: 0 }
   result.killSwitch = killSwitch
@@ -1474,8 +1495,13 @@ function buildConfigSetCommand(setting, value, context, loc) {
   }
 }
 
-// The CLI prints protocols in lowercase ("wireguard", "openvpn-udp").
-var PROTOCOL_NAMES = { wireguard: "WireGuard", "openvpn-udp": "OpenVPN UDP", "openvpn-tcp": "OpenVPN TCP", openvpn: "OpenVPN", stealth: "Stealth" }
+// The CLI prints protocols in lowercase ("wireguard", "openvpn-udp"), and the
+// protun ones by their internal names; Proton's apps call those WireGuard UDP,
+// WireGuard TCP, Stealth, and Smart.
+var PROTOCOL_NAMES = {
+  wireguard: "WireGuard", "openvpn-udp": "OpenVPN UDP", "openvpn-tcp": "OpenVPN TCP", openvpn: "OpenVPN", stealth: "Stealth",
+  "protun-udp": "WireGuard UDP", "protun-tcp": "WireGuard TCP", "protun-tls": "Stealth", "protun-smart": "Smart"
+}
 
 function protocolName(value) {
   var raw = String(value || "").trim()
@@ -1883,9 +1909,9 @@ function runnerLockName(signature) {
 
 // The CLI package: installed, in the local package database, and on the
 // mirrors when the user asks. Formats are pacman's own, not localized:
-//   pacman -Q proton-vpn-cli                      -> "proton-vpn-cli 1.0.5-1"
-//   pacman -Sddp --print-format "%n %r %v" proton-vpn-cli -> "proton-vpn-cli extra 1.0.5-1"
-//   checkupdates                                  -> "proton-vpn-cli 1.0.5-1 -> 1.0.6-1"
+//   pacman -Q proton-vpn-cli                      -> "proton-vpn-cli 1.1.1-1"
+//   pacman -Sddp --print-format "%n %r %v" proton-vpn-cli -> "proton-vpn-cli extra 1.1.1-1"
+//   checkupdates                                  -> "proton-vpn-cli 1.1.1-1 -> 1.1.2-1"
 var PACKAGE_VERSION = /^(?:\d+:)?[0-9A-Za-z.+~_]+(?:-[0-9.]+)?$/
 
 function parseInstalledPackage(raw) {

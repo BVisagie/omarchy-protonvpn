@@ -26,7 +26,7 @@ A bar widget and keyboard-driven panel for Omarchy 4.5 or later that controls Pr
 ## What you need
 
 - Omarchy 4.5 or later, which provides the translation catalogs the panel reads.
-- The official Proton VPN CLI, `proton-vpn-cli`, signed in to your Proton account. See [Install the Proton VPN CLI](#install-the-proton-vpn-cli).
+- The official Proton VPN CLI, `proton-vpn-cli` 1.1.1 or later, signed in to your Proton account. See [Install the Proton VPN CLI](#install-the-proton-vpn-cli).
 - NetworkManager, Python 3 at `/usr/bin/python3`, `which`, and `wl-clipboard`, all normally present on Omarchy. Without Python 3 no command can run.
 
 ## Install
@@ -78,7 +78,7 @@ Then sign in. When signed out, the panel offers **Sign in**, which opens a float
 protonvpn signin USERNAME
 ```
 
-On CLI 1.0.5, an account with a security key is asked to touch the key. Add `--totp` to use an authenticator app or recovery code instead. The panel checks every few seconds while the terminal is open and updates once the install or sign-in finishes.
+An account with a security key is asked to touch the key. Add `--totp` to use an authenticator app or recovery code instead. The panel checks every few seconds while the terminal is open and updates once the install or sign-in finishes.
 
 ## Update
 
