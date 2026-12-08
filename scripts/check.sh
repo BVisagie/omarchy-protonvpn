@@ -24,8 +24,10 @@ fi
 echo "==> Manifest validation"
 if command -v omarchy >/dev/null 2>&1; then
   # Validate what a clone would contain, not local leftovers.
-  shipped="$(mktemp -d)"
-  trap 'rm -rf "$shipped"' EXIT
+  work="$(mktemp -d)"
+  trap 'rm -rf "$work"' EXIT
+  shipped="$work/shipped"
+  mkdir "$shipped"
   git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' file; do
     [[ -e $file ]] || continue
     mkdir -p "$shipped/$(dirname "$file")"
@@ -38,18 +40,18 @@ if command -v omarchy >/dev/null 2>&1; then
   # window that takes no focus, and fails on QML warnings from the plugin. It
   # needs Hyprland with a display on: offscreen it cannot draw a widget with
   # a popup panel, and this one has one.
-  if command -v omarchy-agent-look-plugin >/dev/null 2>&1 \
-    && hyprctl monitors -j 2>/dev/null | jq -e 'any(.[]; .dpmsStatus)' >/dev/null 2>&1; then
-    look_out="$(mktemp --suffix=.png)"
-    if ! look="$(omarchy-agent-look-plugin "$shipped" --out "$look_out" 2>&1)"; then
-      rm -f "$look_out"
-      echo "$look" >&2
-      fail "omarchy agent look plugin reported problems"
-    fi
-    rm -f "$look_out"
-    echo "bar preview: no QML problems"
-  else
+  if ! command -v omarchy-agent-look-plugin >/dev/null 2>&1; then
+    echo "omarchy agent look plugin is not installed (Omarchy 4.6 adds it); skipped the bar preview"
+  elif ! hyprctl monitors -j 2>/dev/null | jq -e 'any(.[]; .dpmsStatus)' >/dev/null 2>&1; then
     echo "no Hyprland display on; skipped the bar preview"
+  # The preview reads OMARCHY_PATH unguarded, which a stripped environment
+  # (an IDE task runner, say) may not pass on.
+  elif ! look="$(OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}" \
+    omarchy-agent-look-plugin "$shipped" --out "$work/preview.png" 2>&1)"; then
+    echo "$look" >&2
+    fail "omarchy agent look plugin reported problems"
+  else
+    echo "bar preview: no QML problems"
   fi
 else
   echo "omarchy is not on PATH; manifest covered by portable tests"

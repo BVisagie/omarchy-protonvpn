@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Load Service.qml and Panel.qml in a throwaway Quickshell instance, outside
-# omarchy-shell, and fail on QML errors. It opens no window, and the service
-# runs only its read-only probes (which, protonvpn status/--help/config list,
-# countries list, nmcli, git status of this checkout, and with a tunnel up ip
-# route get, resolvectl, and busctl). It never connects, disconnects, or changes settings, but with a
-# tunnel up and a leak found it can send a real desktop notification.
+# omarchy-shell, and fail on QML errors and on QML warnings from the plugin's
+# own files. It opens no window, and the service runs only its read-only
+# probes (which, protonvpn status/--help/config list, countries list, nmcli,
+# git status of this checkout, and with a tunnel up ip route get, resolvectl,
+# and busctl). It never connects, disconnects, or changes settings, but with
+# a tunnel up and a leak found it can send a real desktop notification.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -36,11 +37,13 @@ ShellRoot {
 }
 QML
 
-log="$(timeout 30 quickshell -p "$harness/shell.qml" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' || true)"
-# A warning from the plugin's own files, such as "Unable to assign
-# [undefined] to QColor", is a bug that still loads; other components'
-# warnings (the desktop portal's, for one) are not the plugin's.
-plugin_warnings='WARN +[a-z.]+: @plugin/'
+log="$(timeout 30 quickshell --no-color -p "$harness/shell.qml" 2>&1 || true)"
+# A warning from the plugin's own files is a bug that still loads. Quickshell
+# names the file right after the category ("WARN scene: @plugin/Panel.qml[60:3]:
+# Unable to assign [undefined] to QColor") or after the item ("WARN scene: QML
+# Rectangle at @plugin/Panel.qml[5:15]: Binding loop detected"). Other
+# components' warnings, the desktop portal's for one, are not the plugin's.
+plugin_warnings='WARN[^:]*:.*@plugin/'
 grep -E "SMOKE|ERROR|TypeError|ReferenceError|is not a type|is not defined|$plugin_warnings" <<<"$log" || true
 grep -q 'SMOKE state=' <<<"$log" || { echo "load smoke: the harness never reported" >&2; exit 1; }
 if grep -Eq 'ERROR|TypeError|ReferenceError|is not a type|is not defined' <<<"$log"; then

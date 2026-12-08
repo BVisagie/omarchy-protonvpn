@@ -1,7 +1,8 @@
 # Release checklist
 
-`./scripts/check.sh` cannot load the widget: Quickshell and Omarchy imports only
-resolve inside `omarchy-shell`. Before tagging a release, load it in a real bar.
+`./scripts/check.sh` and `./scripts/load-smoke.sh` load the widget only in a
+throwaway Quickshell instance or a preview window, never in the running bar.
+Before tagging a release, load it in a real bar.
 
 1. Run `./scripts/check.sh`. It must end with "All checks passed."
    Then run `./scripts/load-smoke.sh`, which loads the service and panel in a
