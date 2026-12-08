@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -56,19 +57,19 @@ Panel {
   // SETTINGS starts folded so the panel opens on status and CONNECT.
   property bool settingsOpen: false
 
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color hoverFill: bar ? Style.hoverFillFor(bar.foreground, Color.accent) : "transparent"
-  readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Color.accent) : "transparent"
+  readonly property color hoverFill: bar ? Style.hoverFillFor(bar.foreground, Commons.Color.accent) : "transparent"
+  readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Commons.Color.accent) : "transparent"
   readonly property var view: vpn.view
   readonly property bool degraded: view.state === Model.STATES.cliMissing || view.state === Model.STATES.signedOut || view.state === Model.STATES.guiConflict || view.state === Model.STATES.error || view.state === Model.STATES.stale
   readonly property bool showHealthy: view.state === Model.STATES.connected || view.state === Model.STATES.disconnected || view.state === Model.STATES.connecting || view.state === Model.STATES.disconnecting
   readonly property bool showWrites: showHealthy && vpn.canChangeSettings
   readonly property bool headerHasCursor: cursorActive && focusSection === "header" && vpn.installed && Model.canWrite(view.state)
   readonly property color barIconColor: {
-    if (Model.iconUrgent(view.state, view.blocking)) return bar ? bar.urgent : Color.urgent
+    if (Model.iconUrgent(view.state, view.blocking)) return bar ? bar.urgent : Commons.Color.urgent
     if (Model.iconDim(view.state)) return Qt.darker(barForeground, 1.55)
     return barForeground
   }
@@ -903,7 +904,7 @@ Panel {
                   implicitWidth: detailText.implicitWidth + Style.space(10)
                   implicitHeight: detailText.implicitHeight + Style.space(4)
                   color: "transparent"
-                  borderSpec: Border.controlSpec("normal", hero.foreground, Color.accent)
+                  borderSpec: Border.controlSpec("normal", hero.foreground, Commons.Color.accent)
                   radius: Style.cornerRadius
 
                   Text {
@@ -1630,7 +1631,7 @@ Panel {
                       font.family: root.fontFamily
                       font.pixelSize: Style.font.body
                       color: root.signOutConfirm ? root.dim
-                        : (vpn.cliCheckError !== "" ? root.urgent : (root.cliInfo.newer ? Color.accent : root.dim))
+                        : (vpn.cliCheckError !== "" ? root.urgent : (root.cliInfo.newer ? Commons.Color.accent : root.dim))
                       text: root.signOutConfirm
                         ? root.tr("signout.favoritesStay", "Favorites stay.")
                         : (vpn.cliCheckError !== "" ? "· " + root.tr("cli.checkFailedShort", "check failed")
