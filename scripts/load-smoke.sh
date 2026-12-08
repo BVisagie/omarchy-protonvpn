@@ -36,11 +36,19 @@ ShellRoot {
 }
 QML
 
-log="$(timeout 30 quickshell -p "$harness/shell.qml" 2>&1 || true)"
-grep -E "SMOKE|ERROR|TypeError|ReferenceError|is not a type|is not defined" <<<"$log" || true
+log="$(timeout 30 quickshell -p "$harness/shell.qml" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' || true)"
+# A warning from the plugin's own files, such as "Unable to assign
+# [undefined] to QColor", is a bug that still loads; other components'
+# warnings (the desktop portal's, for one) are not the plugin's.
+plugin_warnings='WARN +[a-z.]+: @plugin/'
+grep -E "SMOKE|ERROR|TypeError|ReferenceError|is not a type|is not defined|$plugin_warnings" <<<"$log" || true
 grep -q 'SMOKE state=' <<<"$log" || { echo "load smoke: the harness never reported" >&2; exit 1; }
 if grep -Eq 'ERROR|TypeError|ReferenceError|is not a type|is not defined' <<<"$log"; then
   echo "load smoke: QML errors above" >&2
+  exit 1
+fi
+if grep -Eq "$plugin_warnings" <<<"$log"; then
+  echo "load smoke: QML warnings from the plugin above" >&2
   exit 1
 fi
 if [[ -e $root/.git ]] && grep -q 'build=null' <<<"$log"; then

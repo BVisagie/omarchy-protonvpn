@@ -16,10 +16,10 @@
 ./scripts/check.sh
 ```
 
-That script runs the Node and Python tests, `omarchy plugin validate` on a copy of the files a clone would contain (when Omarchy is installed), a check that no tracked file is a symlink, a QML contract check, a `qmllint` syntax check with a two-minute limit, and shell-load smoke tests. The same portable checks run in GitHub Actions. `qmllint` reports many unresolved-import warnings because Quickshell and Omarchy imports only resolve inside `omarchy-shell`. The script ignores those and fails only on syntax errors, so a pass does not prove the widget loads.
+That script runs the Node and Python tests, `omarchy plugin validate` on a copy of the files a clone would contain (when Omarchy is installed), `omarchy agent look plugin` on the same copy, which renders the widget on a strip of bar in a floating window that takes no focus and fails on QML warnings from the plugin (when Hyprland has a display on), a check that no tracked file is a symlink, a QML contract check, a `qmllint` syntax check with a two-minute limit, and shell-load smoke tests. The same portable checks run in GitHub Actions. `qmllint` reports many unresolved-import warnings because Quickshell and Omarchy imports only resolve inside `omarchy-shell`. The script ignores those and fails only on syntax errors, so a pass does not prove the widget loads.
 
 ```sh
 ./scripts/load-smoke.sh
 ```
 
-That loads the service and panel in a throwaway Quickshell instance, outside `omarchy-shell`, and fails on QML errors. It runs only read-only Proton and NetworkManager probes and a read-only `git status` of the checkout, and fails when a git checkout reports no commit. Then test the widget in the bar before releasing; [release-checklist.md](release-checklist.md) lists what to check.
+That loads the service and panel in a throwaway Quickshell instance, outside `omarchy-shell`, and fails on QML errors and on QML warnings from the plugin's own files, such as a binding that assigns `undefined` to a color. It runs only read-only Proton and NetworkManager probes and a read-only `git status` of the checkout, and fails when a git checkout reports no commit. Then test the widget in the bar before releasing; [release-checklist.md](release-checklist.md) lists what to check.

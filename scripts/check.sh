@@ -32,6 +32,25 @@ if command -v omarchy >/dev/null 2>&1; then
     cp -P "$file" "$shipped/$file"
   done
   omarchy plugin validate "$shipped"
+
+  echo "==> Bar preview"
+  # Omarchy's own preview renders the widget on a strip of bar, in a floating
+  # window that takes no focus, and fails on QML warnings from the plugin. It
+  # needs Hyprland with a display on: offscreen it cannot draw a widget with
+  # a popup panel, and this one has one.
+  if command -v omarchy-agent-look-plugin >/dev/null 2>&1 \
+    && hyprctl monitors -j 2>/dev/null | jq -e 'any(.[]; .dpmsStatus)' >/dev/null 2>&1; then
+    look_out="$(mktemp --suffix=.png)"
+    if ! look="$(omarchy-agent-look-plugin "$shipped" --out "$look_out" 2>&1)"; then
+      rm -f "$look_out"
+      echo "$look" >&2
+      fail "omarchy agent look plugin reported problems"
+    fi
+    rm -f "$look_out"
+    echo "bar preview: no QML problems"
+  else
+    echo "no Hyprland display on; skipped the bar preview"
+  fi
 else
   echo "omarchy is not on PATH; manifest covered by portable tests"
 fi
