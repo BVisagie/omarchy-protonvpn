@@ -351,7 +351,15 @@ var KILL_SWITCH_BLOCKING_STATES = [STATES.disconnected, STATES.checking, STATES.
 // accounts from proton-vpn-api-core 6.1), is two: "ProtonVPN NL#86" of type
 // vpn on the physical device, and a generated "proton0" of type tun on
 // proton0. The device comes from the second and the server from the first.
+// The two do not change state together, so either can be listed alone for a
+// moment: a tun connection alone names no server, and a vpn connection alone
+// is up on a device not known yet, which leaves traffic and the tunnel check
+// waiting while connects and drops are still followed.
 var PROTON_CONNECTION = /^ProtonVPN\b/i
+
+function serverFromConnection(name) {
+  return PROTON_CONNECTION.test(name) ? String(name).replace(/^ProtonVPN[\s:]+/i, "").trim() : ""
+}
 
 function parseActiveVpn(raw) {
   var lines = normalizeOutput(raw).split("\n")
@@ -376,23 +384,26 @@ function parseActiveVpn(raw) {
       killSwitch = true
       continue
     }
-    if (!TUNNEL_TYPES[String(type).toLowerCase()]) continue
-    if (!named && PROTON_CONNECTION.test(name)) named = { name: name, sinceMs: since > 0 ? since * 1000 : 0 }
+    var kind = String(type).toLowerCase()
+    if (!TUNNEL_TYPES[kind]) continue
+    if (!named && kind === "vpn" && PROTON_CONNECTION.test(name)) named = { name: name, type: type, sinceMs: since > 0 ? since * 1000 : 0 }
     if (tunnel) continue
     if (!TUNNEL_DEVICE.test(device)) continue
     tunnel = {
       active: true,
       name: name,
-      server: name.replace(/^ProtonVPN[\s:]+/i, "").trim(),
+      server: serverFromConnection(name),
       device: device,
       type: type,
       sinceMs: since > 0 ? since * 1000 : 0
     }
   }
-  if (tunnel && named && !PROTON_CONNECTION.test(tunnel.name)) {
+  if (tunnel && named && String(tunnel.type).toLowerCase() === "tun" && !PROTON_CONNECTION.test(tunnel.name)) {
     tunnel.name = named.name
-    tunnel.server = named.name.replace(/^ProtonVPN[\s:]+/i, "").trim()
+    tunnel.server = serverFromConnection(named.name)
     if (named.sinceMs > 0) tunnel.sinceMs = named.sinceMs
+  } else if (!tunnel && named) {
+    tunnel = { active: true, name: named.name, server: serverFromConnection(named.name), device: "", type: named.type, sinceMs: named.sinceMs }
   }
   var result = tunnel || { active: false, name: "", server: "", device: "", type: "", sinceMs: 0 }
   result.killSwitch = killSwitch

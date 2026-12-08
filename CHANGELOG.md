@@ -4,7 +4,7 @@
 
 - Fix theme colors on Qt 6.12, which Omarchy 4.6 ships. Qt 6.12 adds a `Color` type of its own that hid Omarchy's, so the warning badge's "!" took the wrong color, the status pill and the newer-CLI note lost their accent, and a replacement bar's panel lost its colors. The checks now fail on QML warnings from the plugin, and run Omarchy's `omarchy agent look plugin` preview when a display is on.
 - Require Proton VPN CLI 1.1.1, the newest on Omarchy's package mirror, and test against its real output. An older CLI shows a warning to update the system and a newer one a warning that it is untested; neither blocks anything.
-- Show the "protun" protocols that free accounts can get from Proton's library 6.1 by the names Proton's apps use (WireGuard UDP, WireGuard TCP, Stealth, Smart), and keep the server's name when such a connection appears in NetworkManager as two connections.
+- Show the "protun" protocols that free accounts can get from Proton's library 6.1 by the names Proton's apps use (WireGuard UDP, WireGuard TCP, Stealth, Smart), and follow such a connection, which NetworkManager lists as two that come and go separately, without taking its `proton0` device for the server. A Proton OpenVPN connection is now followed for connects and drops too.
 - Show the keybinding examples in Omarchy's Lua Hyprland config, `~/.config/hypr/bindings.lua`.
 - Move CI to the v7 GitHub actions, Node 24, and Python 3.14.
 

@@ -892,8 +892,28 @@ describe("Proton VPN CLI 1.1.1 captures", () => {
     const link = Model.parseActiveVpn(fixture("nmcli-active-protun.txt"))
     assert.deepEqual([link.active, link.name, link.server, link.device, link.type], [true, "ProtonVPN NL#86", "NL#86", "proton0", "tun"])
     assert.equal(link.sinceMs, 1796759323000)
-    // Without a ProtonVPN connection the device's own name stays.
-    assert.equal(Model.parseActiveVpn("proton0:tun:proton0:activated").server, "proton0")
+  })
+
+  it("follows a VPN plugin tunnel while only one of its two connections is listed", () => {
+    const rows = fixture("nmcli-active-protun.txt").split("\n")
+    const without = (pattern) => rows.filter((row) => !pattern.test(row)).join("\n")
+    // The tun connection alone names no server, so a drop or connect in
+    // flight is never taken for a switch to a server called "proton0".
+    const tunOnly = Model.parseActiveVpn(without(/^ProtonVPN /))
+    assert.deepEqual([tunOnly.active, tunOnly.server, tunOnly.device], [true, "", "proton0"])
+    // The vpn connection alone is up on a device not known yet: no traffic
+    // counters or tunnel check, and no false Kill Switch block.
+    const vpnOnly = Model.parseActiveVpn(without(/^proton0:/))
+    assert.deepEqual([vpnOnly.active, vpnOnly.server, vpnOnly.device, vpnOnly.type, vpnOnly.sinceMs, vpnOnly.killSwitch],
+      [true, "NL#86", "", "vpn", 1796759323000, false])
+    assert.equal(Model.isTunnelDevice(vpnOnly.device), false)
+  })
+
+  it("takes the server only from a vpn connection, and gives it only to a tun one", () => {
+    const stale = "ProtonVPN CH#1:wireguard:wg0:activated:100\nproton0:tun:proton0:activated:200"
+    assert.deepEqual(Model.parseActiveVpn(stale).server, "")
+    const wireguard = fixture("nmcli-active-1.1.1.txt") + "\nProtonVPN CH#1:vpn:wlp0s20f3:activated:100"
+    assert.deepEqual(Model.parseActiveVpn(wireguard).server, "NL#86")
   })
 
   it("finds IPv4, IPv6, and DNS inside the tunnel", () => {
