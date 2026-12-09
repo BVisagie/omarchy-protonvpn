@@ -1331,9 +1331,9 @@ describe("CLI update notice", () => {
   it("writes the CLI half of the panel's last line with the installed version only", () => {
     assert.equal(Model.cliVersionText({ installed: "", latest: "", newer: false }), "")
     assert.equal(Model.cliVersionText(null), "")
-    assert.equal(Model.cliVersionText({ installed: "1.1.1-1", latest: "1.1.1-1", newer: false }), "CLI 1.1.1-1")
+    assert.equal(Model.cliVersionText({ installed: "1.1.1-1", latest: "1.1.1-1", newer: false }), "Proton VPN CLI 1.1.1-1")
     // The Update row offers a newer one, so the last line does not repeat it.
-    assert.equal(Model.cliVersionText(newer), "CLI 1.1.1-1")
+    assert.equal(Model.cliVersionText(newer), "Proton VPN CLI 1.1.1-1")
   })
 
   it("reads stored versions and timestamps as untrusted", () => {

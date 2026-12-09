@@ -1601,7 +1601,7 @@ Panel {
               SwitchPair { leftKey: "port-forwarding"; rightKey: "moderate-nat" }
               SwitchPair { leftKey: "anonymous-crash-reports"; rightKey: "" }
 
-              // CLI updates on one line: what the last check found, Check, and
+              // Proton VPN CLI updates on one line: what the last check found, Check, and
               // Sign out while disconnected. The version itself is on the
               // panel's last line and the Update row above CONNECT, so it is
               // not repeated here. Signing out swaps the line for its confirm,
@@ -1640,7 +1640,7 @@ Panel {
                     color: root.signOutConfirm ? root.urgent : root.foreground
                     text: root.signOutConfirm
                       ? root.tr("signout.ask", "Sign out?")
-                      : (root.cliInfo.installed !== "" ? root.tr("cli.updatesLabel", "CLI updates") : "")
+                      : (root.cliInfo.installed !== "" ? root.tr("cli.updatesLabel", "Proton VPN CLI updates") : "")
 
                     Text {
                       x: parent.contentWidth + Style.space(6)
@@ -1684,7 +1684,7 @@ Panel {
                     verticalPadding: Style.space(3)
                     text: root.tr("signout.title", "Sign out")
                     section: "signout"
-                    tip: root.tr("signout.tip", "Clears the CLI's settings; signing in again needs your password and 2FA. Favorites stay.")
+                    tip: root.tr("signout.tip", "Clears the Proton VPN CLI's settings; signing in again needs your password and 2FA. Favorites stay.")
                     hasCursor: armed
                     foreground: armed ? root.urgent : root.foreground
                     fontFamily: root.fontFamily

@@ -13,7 +13,7 @@ The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its reco
 
 **No command runs at all.** Every command goes through `/usr/bin/python3`. Install Python 3 with `sudo pacman -S python` if it is missing.
 
-**CLI not installed.** Choose **Install Proton VPN CLI** in the panel, or run `omarchy install app "Proton VPN CLI" proton-vpn-cli`. The bar tooltip reads “Proton VPN CLI not installed.”
+**Proton VPN CLI not installed.** Choose **Install Proton VPN CLI** in the panel, or run `omarchy install app "Proton VPN CLI" proton-vpn-cli`. The bar tooltip reads “Proton VPN CLI not installed.”
 
 **Sign-in required.** Choose **Sign in** in the panel, or run `protonvpn signin USERNAME` in a terminal. With a security key, add `--totp` to use an authenticator code instead.
 
@@ -23,7 +23,7 @@ The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its reco
 
 **Keyring or Secret Service failure.** The CLI could not read saved credentials from the session keyring. Unlock or restart the keyring, then run `protonvpn status` in a terminal. The widget reports this as a local session error, not as signed-out and not as a parser bug.
 
-**Daemon unavailable.** `proton-vpn-daemon` did not respond. Check the Proton CLI service, then refresh. This is a Proton CLI/service problem.
+**Daemon unavailable.** `proton-vpn-daemon` did not respond. Check the Proton VPN CLI service, then refresh. This is a Proton VPN CLI or service problem.
 
 **Connection timeout.** `Timed out after 10s waiting for event(s): CONNECTED` means the CLI reached Proton but the handshake did not finish. Retry or check the network. This is separate from the widget's command-queue watchdog.
 

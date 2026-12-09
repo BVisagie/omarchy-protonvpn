@@ -195,7 +195,7 @@ var CONFIG_SETTINGS = [
       standard: "Blocks all internet if the VPN drops accidentally."
     },
     help: "Standard kill switch blocks internet traffic if the VPN connection drops accidentally, so your IP address and DNS queries are not exposed. The Linux CLI does not offer Advanced kill switch.",
-    tooltip: "Blocks internet if the VPN drops accidentally. CLI has Standard only.",
+    tooltip: "Blocks internet if the VPN drops accidentally. The Proton VPN CLI has Standard only.",
     free: true,
     restart: false,
     disconnectFirst: true
@@ -442,7 +442,7 @@ function parseConnectOutcome(raw) {
 }
 
 function portForwardingNotice(kind, loc) {
-  if (kind === "active") return say(loc, "portForwarding.active", "Port forwarding is active on this server. The Proton CLI does not show the forwarded port; Proton's Linux guide reads it with natpmpc.")
+  if (kind === "active") return say(loc, "portForwarding.active", "Port forwarding is active on this server. The Proton VPN CLI does not show the forwarded port; Proton's Linux guide reads it with natpmpc.")
   if (kind === "unsupported") return say(loc, "portForwarding.unsupported", "Port forwarding is on, but this server does not support it. Connect in P2P mode to use it.")
   return ""
 }
@@ -698,7 +698,7 @@ function cliMissingText(loc) {
 }
 
 function guiConflictText(loc) {
-  return say(loc, "state.guiConflict", "Close the Proton VPN desktop app to use the CLI.")
+  return say(loc, "state.guiConflict", "Close the Proton VPN desktop app to use the Proton VPN CLI.")
 }
 
 function signInText(loc) {
@@ -713,7 +713,7 @@ function signedOutView(loc) {
 
 function failureMessage(kind, combined, loc) {
   if (kind === "timeout") return say(loc, "failure.timeout", "Proton VPN did not respond in time.")
-  if (kind === "connectionTimeout") return say(loc, "failure.connectionTimeout", "Proton VPN timed out while connecting. The CLI reached a server but the handshake did not finish.")
+  if (kind === "connectionTimeout") return say(loc, "failure.connectionTimeout", "Proton VPN timed out while connecting. The Proton VPN CLI reached a server but the handshake did not finish.")
   if (kind === "keyring") return say(loc, "failure.keyring", "Proton VPN could not read saved credentials from the system keyring.")
   if (kind === "daemon") return say(loc, "failure.daemon", "The Proton VPN daemon did not respond.")
   if (kind === "network") return say(loc, "failure.network", "Proton VPN could not reach the network.")
@@ -1642,7 +1642,7 @@ function heroMeta(view, loc) {
   if (state === STATES.connecting) return say(loc, "hero.connecting", "Connecting")
   if (state === STATES.disconnecting) return say(loc, "hero.disconnecting", "Disconnecting")
   if (state === STATES.checking) return say(loc, "hero.checking", "Checking status")
-  if (state === STATES.cliMissing) return say(loc, "hero.cliMissing", "CLI not installed")
+  if (state === STATES.cliMissing) return say(loc, "hero.cliMissing", "Proton VPN CLI not installed")
   if (state === STATES.signedOut) return say(loc, "hero.signedOut", "Sign-in required")
   if (state === STATES.guiConflict) return say(loc, "hero.guiConflict", "Desktop app is running")
   if (state === STATES.stale) return say(loc, "hero.stale", "Status may be outdated")
@@ -1695,13 +1695,13 @@ function degradedExplanation(state, loc) {
     return say(loc, "degraded.cliMissing", "The official Proton VPN CLI is not installed or is not on PATH.")
   }
   if (state === STATES.signedOut) {
-    return say(loc, "degraded.signedOut", "The CLI is installed but this session is signed out. Sign in from a terminal; this plugin never asks for a password or 2FA code.")
+    return say(loc, "degraded.signedOut", "The Proton VPN CLI is installed but this session is signed out. Sign in from a terminal; this plugin never asks for a password or 2FA code.")
   }
   if (state === STATES.guiConflict) {
-    return say(loc, "degraded.guiConflict", "Proton VPN's desktop app is running. The official CLI refuses to operate until that app is closed.")
+    return say(loc, "degraded.guiConflict", "Proton VPN's desktop app is running. The official Proton VPN CLI refuses to operate until that app is closed.")
   }
   if (state === STATES.error) {
-    return say(loc, "degraded.error", "Proton VPN could not complete the last command. This can be a plugin, CLI, daemon, or keyring problem.")
+    return say(loc, "degraded.error", "Proton VPN could not complete the last command. This can be a plugin, Proton VPN CLI, daemon, or keyring problem.")
   }
   if (state === STATES.stale) {
     return say(loc, "degraded.stale", "The last status probe failed. The previous result is still shown and may be outdated. Connection and settings changes stay disabled until a fresh probe succeeds.")
@@ -1714,13 +1714,13 @@ function kindRemediation(kind, loc) {
     return say(loc, "fix.keyring", "Unlock or restart the system keyring (Secret Service), then refresh. This is a local session problem, not a widget parser bug.")
   }
   if (kind === "daemon") {
-    return say(loc, "fix.daemon", "Check that proton-vpn-daemon is running, then refresh. This is a Proton CLI/service problem.")
+    return say(loc, "fix.daemon", "Check that proton-vpn-daemon is running, then refresh. This is a Proton VPN CLI or service problem.")
   }
   if (kind === "connectionTimeout") {
-    return say(loc, "fix.connectionTimeout", "The CLI reached Proton but the connection handshake timed out. Retry, or check the network. This is not a widget command-queue failure.")
+    return say(loc, "fix.connectionTimeout", "The Proton VPN CLI reached a server but the connection handshake timed out. Retry, or check the network. This is not a widget command-queue failure.")
   }
   if (kind === "timeout") {
-    return say(loc, "fix.timeout", "The Proton VPN command did not finish in time. Refresh after the CLI or daemon responds again.")
+    return say(loc, "fix.timeout", "The Proton VPN command did not finish in time. Refresh after the Proton VPN CLI or daemon responds again.")
   }
   if (kind === "network") {
     return say(loc, "fix.network", "Check local network connectivity, then refresh. A failed probe is not treated as disconnected.")
@@ -1743,7 +1743,7 @@ function degradedRemediation(viewOrState, loc) {
     return say(loc, "fix.guiConflict", "Quit the Proton VPN desktop application, then refresh this panel.")
   }
   if (state === STATES.stale || state === STATES.error) {
-    return say(loc, "fix.stale", "Use Refresh after the network, daemon, or CLI is available again. Confirm `protonvpn status` in a terminal if the widget still fails.")
+    return say(loc, "fix.stale", "Use Refresh after the network, daemon, or Proton VPN CLI is available again. Confirm `protonvpn status` in a terminal if the widget still fails.")
   }
   return ""
 }
@@ -2039,12 +2039,12 @@ function cliVersionInfo(pkg, nowMs, loc) {
   }
 }
 
-// The CLI half of the panel's last line, "CLI 1.1.1-1": which CLI runs, with
+// The CLI half of the panel's last line, "Proton VPN CLI 1.1.1-1": which CLI runs, with
 // its full package version. A newer one is offered by the row above CONNECT,
 // not here, so the line never repeats it.
 function cliVersionText(info, loc) {
   var installed = String((info || {}).installed || "")
-  return installed === "" ? "" : fill(say(loc, "cli.footVersion", "CLI %1"), installed)
+  return installed === "" ? "" : fill(say(loc, "cli.footVersion", "Proton VPN CLI %1"), installed)
 }
 
 // The upstream part of a package version, without epoch or pkgrel.

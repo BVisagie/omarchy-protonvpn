@@ -2,7 +2,8 @@
 
 ## 1.8.1 — 2026-12-09
 
-- Say each CLI fact once. The panel's last line names the installed CLI and nothing more, the **Update Proton VPN CLI** row above CONNECT names the new version and is the one way to update, and the SETTINGS footer reads "CLI updates" with what the last check found ("Up to date", "Update available", or "Not checked") beside **Check** and **Sign out**. 1.8.0 showed the versions on all three, with two Update buttons.
+- Say each CLI fact once. The panel's last line names the installed CLI and nothing more ("Proton VPN CLI 1.1.1-1 · Plugin 1.8.1 · <commit>"), the **Update Proton VPN CLI** row above CONNECT names the new version and is the one way to update, and the SETTINGS footer reads "Proton VPN CLI updates" with what the last check found ("Up to date", "Update available", or "Not checked") beside **Check** and **Sign out**. 1.8.0 showed the versions on all three, with two Update buttons.
+- Name the Proton VPN CLI in full wherever the panel mentions it, rather than a bare "CLI", so it is clear which program is meant.
 
 ## 1.8.0 — 2026-12-09
 

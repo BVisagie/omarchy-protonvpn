@@ -271,7 +271,7 @@ describe("QML scheduler contract", () => {
     assert.equal((panel.match(/vpn\.updateSystem\(\)/g) || []).length, 2)
     assert.doesNotMatch(panel, /"cli-update"/)
     assert.doesNotMatch(panel, /cli\.installedVersion/)
-    assert.match(panel, /root\.tr\("cli\.updatesLabel", "CLI updates"\)/)
+    assert.match(panel, /root\.tr\("cli\.updatesLabel", "Proton VPN CLI updates"\)/)
     // The footer says what the check found, not which version is newer.
     assert.match(panel, /: \(root\.cliInfo\.status !== "" \? "· " \+ root\.cliInfo\.status : ""\)\)/)
     assert.doesNotMatch(panel, /→/)
