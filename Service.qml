@@ -259,12 +259,12 @@ Item {
     var scheduleBefore = first ? "off" : cliUpdateCheck
     _settingsLoaded = true
     settings = next || ({})
-    // Both save, so both wait until this change settles. Switching the
-    // schedule off forgets what it found (a manual Check records it again);
-    // any other change, such as notifications turned on, may announce a
-    // version that is still pending.
+    // Both save, so both wait until this change settles, in this order.
+    // Switching the schedule off forgets what it found (a manual Check
+    // records it again); any change, such as notifications turned on, may
+    // announce a version that is still pending.
     if (scheduleBefore !== "off" && cliUpdateCheck === "off") Qt.callLater(forgetCliMirrorCheck)
-    else Qt.callLater(evaluateCliUpdateNotice)
+    Qt.callLater(evaluateCliUpdateNotice)
   }
 
   function forgetCliMirrorCheck() {
@@ -1422,7 +1422,7 @@ Item {
   // Once per new version: a toast with every panel closed, or only a mark
   // when a panel already shows it.
   function evaluateCliUpdateNotice() {
-    if (!_settingsLoaded || !_cliPackageReady) return
+    if (!active || !_settingsLoaded || !_cliPackageReady) return
     var decision = Model.cliUpdateNotification(Model.cliVersionInfo(cliPackage, Date.now(), loc), {
       setting: notificationSetting,
       openPanels: openPanels,
