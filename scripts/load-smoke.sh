@@ -3,8 +3,9 @@
 # omarchy-shell, and fail on QML errors and on QML warnings from the plugin's
 # own files. It opens no window, and the service runs only its read-only
 # probes (which, protonvpn status/--help/config list, countries list, nmcli,
-# git status of this checkout, and with a tunnel up ip route get, resolvectl,
-# and busctl). It never connects, disconnects, or changes settings, but with
+# git status of this checkout, pacman -Q and -Sddp and stat for the CLI
+# package, and with a tunnel up ip route get, resolvectl, and busctl). No
+# settings are handed over, so it never notifies about a CLI update. It never connects, disconnects, or changes settings, but with
 # a tunnel up and a leak found it can send a real desktop notification.
 set -euo pipefail
 

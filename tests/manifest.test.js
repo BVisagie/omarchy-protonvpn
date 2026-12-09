@@ -43,6 +43,14 @@ describe("plugin manifest", () => {
     assert.equal(manifest.barWidget.defaults.autoConnectWifi, false)
   })
 
+  it("publishes the automatic CLI update check as an opt-in that defaults to off", () => {
+    assert.equal(manifest.barWidget.defaults.cliUpdateCheck, "off")
+    const entry = manifest.barWidget.schema.find((item) => item.key === "cliUpdateCheck")
+    assert.equal(entry.type, "enum")
+    assert.deepEqual(entry.options.map((o) => o.value), require("../Model.js").CLI_UPDATE_CHECKS)
+    assert.equal(entry.defaultValue, "off")
+  })
+
   it("publishes reconnect on drop as an opt-in boolean", () => {
     assert.equal(manifest.barWidget.defaults.reconnectOnDrop, false)
     const entry = manifest.barWidget.schema.find((item) => item.key === "reconnectOnDrop")

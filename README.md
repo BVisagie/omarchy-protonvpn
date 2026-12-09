@@ -6,7 +6,7 @@
   <img src="docs/images/panel-city.png" alt="Proton VPN panel in the InkyPinky theme, disconnected, with City mode set to Santo Domingo in the Dominican Republic and a Connect to Santo Domingo · Dominican Republic button" width="32%">
 </p>
 
-A bar widget and keyboard-driven panel for Omarchy 4.5 or later that controls Proton VPN through Proton's official Linux CLI, `protonvpn`. Every connection and setting change goes through that CLI. The plugin does not reimplement Proton protocols, call Proton's private APIs, handle your credentials, or edit Proton's files, and the only network request of its own is the update check you start from the panel. [Privacy](docs/privacy.md) lists exactly what it runs.
+A bar widget and keyboard-driven panel for Omarchy 4.5 or later that controls Proton VPN through Proton's official Linux CLI, `protonvpn`. Every connection and setting change goes through that CLI. The plugin does not reimplement Proton protocols, call Proton's private APIs, handle your credentials, or edit Proton's files, and its only network requests of its own are the CLI update check you start from the panel and, if you turn it on, the same check on a daily or weekly schedule. [Privacy](docs/privacy.md) lists exactly what it runs.
 
 ## What it does
 
@@ -20,7 +20,7 @@ A bar widget and keyboard-driven panel for Omarchy 4.5 or later that controls Pr
 - Checks, from local routing and DNS state, that IPv4, IPv6, and DNS really go through the tunnel, and warns when something else, such as a Tailscale exit node or another DNS server, takes them.
 - Sends a desktop notification when the VPN drops while the panel is closed; clicking it opens the panel. It can also reconnect for you, connect when you log in, and connect on Wi-Fi networks you have not trusted.
 - Installs the CLI and signs you in from the panel, through Omarchy's own terminal windows, and signs you out again after asking.
-- Shows the installed CLI version, and the newer one when your package database knows it, checks your Arch mirrors when you ask, and opens Omarchy's system update when there is a newer one.
+- Shows the CLI version at the foot of the panel, and the newer one when your package database or your Arch mirrors know it. It checks the mirrors when you ask, or daily or weekly if you turn that on, sends one notification per new version, and offers Omarchy's system update.
 - Follows your Omarchy theme and language, and the panel works entirely from the keyboard.
 
 ## What you need
@@ -100,7 +100,7 @@ This removes the plugin from Omarchy. It does not uninstall `proton-vpn-cli` or 
 
 ## Privacy
 
-The plugin runs a fixed set of local commands, never builds a shell command from your input, never runs anything as root, and never handles your Proton credentials. Its only network request of its own is **Check** in SETTINGS, which asks your Arch mirrors when you press it. Favorites, and recent places with `rememberRecent` on, are saved in this widget's entry in `~/.config/omarchy/shell.json`.
+The plugin runs a fixed set of local commands, never builds a shell command from your input, never runs anything as root, and never handles your Proton credentials. Its only network requests of its own ask your Arch mirrors for CLI updates: **Check** in SETTINGS when you press it, and the `cliUpdateCheck` schedule if you turn it on (it is off by default). Favorites, and recent places with `rememberRecent` on, are saved in this widget's entry in `~/.config/omarchy/shell.json`.
 
 Omarchy plugins run unsandboxed inside the long-lived `omarchy-shell` process with your user privileges. Review the code before enabling it. [docs/privacy.md](docs/privacy.md) lists everything the plugin reads, stores, and runs.
 

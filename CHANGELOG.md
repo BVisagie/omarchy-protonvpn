@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 — unreleased
+
+- Show the Proton VPN CLI version on the panel's last line in every state, beside the plugin version: "CLI 1.1.1-1 · Plugin 1.8.0 · <commit>". When a newer CLI is known it reads "CLI 1.1.1-1 → 1.2.0-1" in the accent color, and an **Update Proton VPN CLI** row above CONNECT opens Omarchy's system update, so you no longer need to open SETTINGS for it.
+- Notify once per new CLI version, through the existing `notifications` setting, when the local package database or a mirror check first shows it while the panel is closed. Clicking the notification opens the panel. It also says when the new version is newer than the one the plugin is tested with.
+- Add `cliUpdateCheck` (`off`, `daily`, `weekly`; default `off`), an opt-in schedule that asks your Arch mirrors through `checkupdates`, as **Check** does. It waits five minutes after start-up, never runs while a connection changes or Kill Switch blocks traffic, and retries a failed check after an hour without showing an error. The last mirror answer, its time, and the last version announced are saved in the widget's `shell.json` entry; switching the schedule off removes the first two.
+- After **Update**, follow the installed version until the update lands, then read the CLI's version and compatibility again without reopening the panel.
+- Never save the widget's `shell.json` entry before the bar has handed its settings to the service, which could have replaced the entry with an almost empty one.
+
 ## 1.7.0 — 2026-12-08
 
 - Fix theme colors on Qt 6.12, which Omarchy 4.6 ships. Qt 6.12 adds a `Color` type of its own that hid Omarchy's, so the warning badge's "!" took the wrong color, the status pill and the newer-CLI note lost their accent, and a replacement bar's panel lost its colors. The checks now fail on QML warnings from the plugin, and run Omarchy's `omarchy agent look plugin` preview when a display is on.

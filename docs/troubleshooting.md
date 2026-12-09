@@ -33,7 +33,9 @@ The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its reco
 
 **"DNS goes to …, set system-wide."** A `DNS=` server in `resolved.conf` takes ordinary lookups: alongside the tunnel when it has `Domains=~.`, or instead of it when the tunnel does not claim them. Remove it, bind it to the tunnel (`DNS=10.2.0.1%proton0`), or reconnect so Proton sets its resolver again.
 
-**Check says "check failed".** pacman's `checkupdates` could not reach your Arch mirrors; Check's tooltip has its message. Retry once the network is up. The versions shown stay as they were: from the local package database, or from an earlier Check that worked.
+**Check says "check failed".** pacman's `checkupdates` could not reach your Arch mirrors; Check's tooltip has its message. Retry once the network is up. The versions shown stay as they were: from the local package database, or from an earlier Check that worked. A scheduled check (`cliUpdateCheck`) that fails, for example offline or while Kill Switch blocks traffic, shows nothing and tries again an hour later.
+
+**No notification about a CLI update.** A newer version is announced once, and only with `notifications` not `off`. If the panel was open when it was first found, it counts as announced. The local package database knows a newer version only after the system syncs it; turn on `cliUpdateCheck` or press **Check** to ask the mirrors.
 
 **Status looks outdated.** A failed or timed-out poll keeps the last good result and marks it stale. Connection and settings changes stay disabled until a fresh probe succeeds. Refresh after the network or Proton daemon recovers.
 

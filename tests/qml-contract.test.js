@@ -223,17 +223,45 @@ describe("QML scheduler contract", () => {
     }
   })
 
-  it("reads the CLI's package versions locally and asks the mirrors only on request", () => {
+  it("reads the CLI's package versions locally and asks the mirrors only on request or the opt-in schedule", () => {
     assert.match(service, /\["\/usr\/bin\/pacman", "-Q", Model\.CLI_PACKAGE\]/)
     assert.match(service, /\["\/usr\/bin\/pacman", "-Sddp", "--print-format", "%n %r %v", Model\.CLI_PACKAGE\]/)
     assert.match(service, /\["\/usr\/bin\/stat", "-c", "%Y", "\/var\/lib\/pacman\/sync\/" \+ sync\.repo \+ "\.db"\]/)
-    // checkupdates appears once, in the function only the panel's button calls.
-    assert.equal(service.match(/checkupdates/g).length >= 1, true)
-    const check = service.indexOf('runPackageStep("mirrors", ["/usr/bin/checkupdates", "--nocolor"]')
-    assert.ok(check > service.indexOf("function checkCliUpdates()") && check < service.indexOf("function handlePackageStep("))
+    // checkupdates runs from one place, inside checkCliUpdates().
     assert.equal(service.split('"/usr/bin/checkupdates"').length - 1, 1)
+    const check = service.indexOf('runPackageStep("mirrors", ["/usr/bin/checkupdates", "--nocolor"]')
+    assert.ok(check > service.indexOf("function checkCliUpdates(automatic)") && check < service.indexOf("function maybeAutoCheck("))
+    // Its only callers: the panel's Check, and the schedule's gate.
     assert.match(panel, /onClicked: vpn\.checkCliUpdates\(\)/)
+    assert.equal((service.match(/checkCliUpdates\(true\)/g) || []).length, 1)
+    assert.match(service, /function maybeAutoCheck\(\) \{[\s\S]{0,120}if \(!active \|\| !_settingsLoaded \|\| cliUpdateCheck === "off"/)
+    assert.match(service, /if \(packageProcess\.running \|\| actionBusy \|\| reconnectPending \|\| autoConnectArmed \|\| killSwitchBlocking \|\| _updatePolling\) return/)
+    assert.match(service, /if \(!Model\.cliCheckDue\(cliLastCheckMs, _cliLastAttemptMs, now, cliUpdateCheck\)\) return\n\s*checkCliUpdates\(true\)/)
+    assert.match(service, /id: cliCheckTimer[\s\S]{0,80}running: root\.active && root\.installed && root\.cliUpdateCheck !== "off"/)
+    assert.match(service, /id: cliUpdatePollTimer[\s\S]{0,80}running: root\.active && root\._updatePolling/)
     assert.match(service, /Quickshell\.execDetached\(Model\.UPDATE_LAUNCHER\)/)
+  })
+
+  it("never saves settings before the bar has handed them over", () => {
+    assert.match(service, /function setSettings\(next\) \{\n\s*var first = !_settingsLoaded\n\s*var scheduleBefore = first \? "off" : cliUpdateCheck\n\s*_settingsLoaded = true\n\s*settings = next \|\| \(\{\}\)/)
+    // Only a switch from a schedule to off forgets the mirror answer, after the change settles.
+    assert.match(service, /if \(scheduleBefore !== "off" && cliUpdateCheck === "off"\) Qt\.callLater\(forgetCliMirrorCheck\)/)
+    assert.doesNotMatch(service, /onCliUpdateCheckChanged/)
+    assert.match(service, /function saveSettings\(patch\) \{\n\s*if \(!_settingsLoaded\) return/)
+    assert.match(service, /function evaluateCliUpdateNotice\(\) \{\n\s*if \(!_settingsLoaded \|\| !_cliPackageReady\) return/)
+    // Stored values are read back through validators.
+    assert.match(service, /cliMirrorVersion: Model\.storedPackageVersion\(setting\("cliMirrorVersion", ""\)\)/)
+    assert.match(service, /cliLastCheckMs: Model\.storedTimestamp\(setting\("cliLastCheckMs", 0\)\)/)
+    assert.match(service, /cliNotifiedVersion: Model\.storedPackageVersion\(setting\("cliNotifiedVersion", ""\)\)/)
+  })
+
+  it("offers the CLI update outside SETTINGS on a cursor stop of its own", () => {
+    assert.match(panel, /readonly property bool showUpdateCli: vpn\.installed && cliInfo\.newer && !vpn\.actionBusy/)
+    assert.match(panel, /if \(showUpdateCli\) rows\.push\(\["update-cli"\]\)/)
+    assert.match(panel, /id: updateCliRow\n\s*visible: root\.showUpdateCli/)
+    assert.match(panel, /sectionName: "update-cli"\n\s*onActivated: vpn\.updateSystem\(\)/)
+    assert.match(panel, /onShowUpdateCliChanged: ensureCursor\(\)/)
+    assert.match(panel, /function onCliPackageChanged\(\) \{ root\.ensureCursor\(\) \}/)
   })
 
   it("keeps the declared trust boundary in the runtime service", () => {

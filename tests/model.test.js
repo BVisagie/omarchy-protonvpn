@@ -1319,6 +1319,91 @@ describe("CLI package version", () => {
   })
 })
 
+describe("CLI update notice", () => {
+  const hour = 3600000
+  const day = 24 * hour
+  const now = Date.UTC(2026, 11, 9)
+  const newer = { installed: "1.1.1-1", latest: "1.1.2-1", newer: true }
+  const ctx = { setting: "drops", openPanels: 0, notifiedVersion: "" }
+
+  it("writes the CLI half of the panel's last line with full package versions", () => {
+    assert.equal(Model.cliVersionText({ installed: "", latest: "", newer: false }), "")
+    assert.equal(Model.cliVersionText({ installed: "1.1.1-1", latest: "1.1.1-1", newer: false }), "CLI 1.1.1-1")
+    assert.equal(Model.cliVersionText(newer), "CLI 1.1.1-1 → 1.1.2-1")
+    assert.equal(Model.cliVersionText({ installed: "1.1.1-1", latest: "1.1.1-2", newer: true }), "CLI 1.1.1-1 → 1.1.1-2")
+  })
+
+  it("reads stored versions and timestamps as untrusted", () => {
+    assert.equal(Model.storedPackageVersion("1.2.0-1"), "1.2.0-1")
+    assert.equal(Model.storedPackageVersion("1:1.2.0-1"), "1:1.2.0-1")
+    for (const bad of ["", "--exec rm", "1.2 -u", 12, null, undefined, {}]) assert.equal(Model.storedPackageVersion(bad), "")
+    assert.equal(Model.storedTimestamp(now), now)
+    for (const bad of [0, -5, NaN, Infinity, "123", null, undefined]) assert.equal(Model.storedTimestamp(bad), 0)
+    assert.equal(Model.upstreamVersion("2:1.1.1-3"), "1.1.1")
+    assert.equal(Model.upstreamVersion("1.1.1"), "1.1.1")
+  })
+
+  it("keeps the automatic check off unless it is one of the schedules", () => {
+    assert.deepEqual(Model.CLI_UPDATE_CHECKS, ["off", "daily", "weekly"])
+    assert.equal(Model.normalizeUpdateCheckSetting(undefined), "off")
+    assert.equal(Model.normalizeUpdateCheckSetting("hourly"), "off")
+    assert.equal(Model.normalizeUpdateCheckSetting("weekly"), "weekly")
+  })
+
+  it("says when the automatic check is due", () => {
+    assert.equal(Model.cliCheckDue(0, 0, now, "off"), false)
+    assert.equal(Model.cliCheckDue(0, 0, now, "daily"), true)
+    assert.equal(Model.cliCheckDue(0, 0, 1000, "daily"), true, "no attempt yet never blocks")
+    assert.equal(Model.cliCheckDue(now - 23 * hour, 0, now, "daily"), false)
+    assert.equal(Model.cliCheckDue(now - 24 * hour, 0, now, "daily"), true)
+    assert.equal(Model.cliCheckDue(now - 6 * day, 0, now, "weekly"), false)
+    assert.equal(Model.cliCheckDue(now - 7 * day, 0, now, "weekly"), true)
+    // A failed attempt waits an hour.
+    assert.equal(Model.cliCheckDue(now - 2 * day, now - 30 * 60000, now, "daily"), false)
+    assert.equal(Model.cliCheckDue(now - 2 * day, now - hour, now, "daily"), true)
+    // A clock that went backwards blocks nothing.
+    assert.equal(Model.cliCheckDue(now + day, 0, now, "daily"), true)
+    assert.equal(Model.cliCheckDue(now - 2 * day, now + hour, now, "daily"), true)
+  })
+
+  it("notifies once per new version with every panel closed", () => {
+    const result = Model.cliUpdateNotification(newer, ctx)
+    assert.equal(result.markVersion, "1.1.2-1")
+    assert.equal(result.note.summary, "Proton VPN CLI update")
+    assert.equal(result.note.body, "Version 1.1.2-1 is available; 1.1.1-1 is installed. This plugin is tested with " + Model.MAX_TESTED_CLI_VERSION + ".")
+    assert.equal(result.note.urgency, "low")
+    assert.equal(result.note.glyph, Model.NOTIFICATION_GLYPHS.update)
+    const command = Model.notificationCommand(result.note)
+    assert.match(command[7], /^Proton VPN /)
+    assert.match(command[8], /^Version /)
+    assert.deepEqual(command.slice(-4), ["--exec", "omarchy-shell", Model.PLUGIN_ID, "open"])
+    assert.deepEqual(Model.cliUpdateNotification(newer, Object.assign({}, ctx, { notifiedVersion: "1.1.2-1" })), { note: null, markVersion: "" })
+  })
+
+  it("only marks the version when a panel already shows it", () => {
+    assert.deepEqual(Model.cliUpdateNotification(newer, Object.assign({}, ctx, { openPanels: 2 })), { note: null, markVersion: "1.1.2-1" })
+  })
+
+  it("neither notifies nor marks with notifications off, or with nothing newer", () => {
+    assert.deepEqual(Model.cliUpdateNotification(newer, Object.assign({}, ctx, { setting: "off" })), { note: null, markVersion: "" })
+    assert.deepEqual(Model.cliUpdateNotification({ installed: "1.1.1-1", latest: "1.1.1-1", newer: false }, ctx), { note: null, markVersion: "" })
+    // Unknown settings mean drops, as for the other notifications.
+    assert.notEqual(Model.cliUpdateNotification(newer, Object.assign({}, ctx, { setting: "loud" })).note, null)
+  })
+
+  it("never puts an unvalidated version into a notification", () => {
+    for (const bad of [{ installed: "1.1.1-1", latest: "--exec rm", newer: true }, { installed: "-u low", latest: "1.1.2-1", newer: true }]) {
+      assert.deepEqual(Model.cliUpdateNotification(bad, ctx), { note: null, markVersion: "" })
+    }
+  })
+
+  it("does not call a rebuild of the tested version untested", () => {
+    const tested = Model.MAX_TESTED_CLI_VERSION
+    const rebuild = Model.cliUpdateNotification({ installed: tested + "-1", latest: tested + "-2", newer: true }, ctx)
+    assert.equal(rebuild.note.body, "Version " + tested + "-2 is available; " + tested + "-1 is installed.")
+  })
+})
+
 describe("runner lock name", () => {
   it("matches scripts/run_bounded.py", () => {
     assert.equal(Model.runnerLockName("abc_123"), "omarchy-protonvpn-abc_123.lock")

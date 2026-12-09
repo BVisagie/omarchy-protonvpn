@@ -4,7 +4,7 @@
 - **Right-click** connects or disconnects only while status is healthy and idle. Otherwise it opens the panel.
 - **Middle-click** refreshes when no Proton command is running.
 - The bar icon uses theme colors: connected is full strength, disconnected is dimmed, and degraded states add a warning badge. A slash marks disconnected or signed-out. Tooltip text names the current state.
-- The line at the foot of the panel names the plugin version and, in a git install, the commit it runs from, with ", modified" after local edits. Quote it in bug reports.
+- The line at the foot of the panel names the Proton VPN CLI version, the plugin version and, in a git install, the commit it runs from, with ", modified" after local edits. Quote it in bug reports. When a newer CLI is known, the CLI part reads "CLI 1.1.1-1 → 1.2.0-1" in the accent color, and an **Update Proton VPN CLI** row above CONNECT opens Omarchy's system update.
 
 Inside the panel:
 
@@ -34,7 +34,7 @@ On Proton's free plan the CLI only connects to the fastest server. When `protonv
 
 While disconnected, the footer line of SETTINGS offers **Sign out**. Pressing it turns the line into a confirm, with Cancel selected; confirming runs `protonvpn signout`, which also clears the CLI's own settings. Favorites stay. Disconnect first if you are connected.
 
-The same footer line shows the installed Proton VPN CLI version, and the newer one when your package database knows it, or "Up to date" once it knows the latest; **Check**'s tooltip says how old that database is. It reads that locally. **Check** asks your Arch mirrors instead, through pacman's `checkupdates`, only when you press it. When a newer version exists, **Update** opens Omarchy's own system update in a terminal, which asks for your password there; Arch does not support updating one package alone, so the CLI updates with everything else.
+The same footer line shows the installed Proton VPN CLI version, and the newer one when your package database knows it, or "Up to date" once it knows the latest; **Check**'s tooltip says how old that database is. It reads that locally. **Check** asks your Arch mirrors instead, through pacman's `checkupdates`, when you press it, or on the `cliUpdateCheck` schedule if you turn it on. When a newer version exists, **Update** here or **Update Proton VPN CLI** above CONNECT opens Omarchy's own system update in a terminal, which asks for your password there; Arch does not support updating one package alone, so the CLI updates with everything else. The panel then follows the installed version for up to 15 minutes and picks up the new CLI once the update lands.
 
 Hover a CONNECT or SETTINGS control, or move onto it with `j` / `k`, for a Proton-sourced tooltip. A setting's tooltip also says when it needs a new connection or a paid plan. That copy is paraphrased from Proton’s official support articles and the Linux CLI guide. It is not a substitute for those pages, and the widget does not fetch Proton’s website.
 
@@ -56,6 +56,7 @@ After changing a string in the code, run `node tests/tools/build_catalog.js` to 
 | Connect when you log in | `connectOnLogin` | `false` | `true`, `false` |
 | Connect on Wi-Fi networks you have not trusted | `autoConnectWifi` | `false` | `true`, `false` |
 | Text beside the bar icon while connected | `barLabel` | `none` | `none`, `country` (NL), `server` (NL#806), `city` (Amsterdam) |
+| Check the Arch mirrors for Proton VPN CLI updates | `cliUpdateCheck` | `off` | `off`, `daily`, `weekly` |
 
 Change a setting with `omarchy bar set`. Numbers and booleans need `--json`:
 
@@ -64,6 +65,7 @@ omarchy bar set io.github.BVisagie.protonvpn notifications all
 omarchy bar set io.github.BVisagie.protonvpn refreshIntervalSec 60 --json
 omarchy bar set io.github.BVisagie.protonvpn reconnectOnDrop true --json
 omarchy bar set io.github.BVisagie.protonvpn barLabel country
+omarchy bar set io.github.BVisagie.protonvpn cliUpdateCheck weekly
 ```
 
 The bar label shows only while connected, and only on horizontal bars.
@@ -72,7 +74,7 @@ With `connectOnLogin` on, the first shell start after you log in connects to the
 
 With `autoConnectWifi` on, joining a Wi-Fi network you have not trusted connects the same way, once per join, with the same waiting, limits, and cancelling. SETTINGS then shows **Trust** for the current network, which skips it from then on, or **Stop trusting**. Trusted names are saved as `trustedNetworks` in this widget's entry in `~/.config/omarchy/shell.json`. The plugin reads the current network from NetworkManager over D-Bus, through Quickshell, without starting a process. It never disconnects on a trusted network, a shell reload never counts as joining one, and a network whose name NetworkManager does not report counts as trusted. Sign in to a captive portal before you join it with Kill Switch on, or trust it.
 
-A drop is any tunnel loss the widget did not start itself, including one from another terminal. `drops` and `all` also notify when the tunnel check first finds traffic or DNS outside the tunnel, and `all` notifies when the tunnel connects. Notifications go through `omarchy-notification-send`; clicking one opens the panel.
+A drop is any tunnel loss the widget did not start itself, including one from another terminal. `drops` and `all` also notify when the tunnel check first finds traffic or DNS outside the tunnel, and once per newer Proton VPN CLI version, when the local package database or a mirror check first shows it; `all` also notifies when the tunnel connects. A newer CLI found while the panel is open counts as announced, since the panel shows it. Notifications go through `omarchy-notification-send`; clicking one opens the panel.
 
 With `reconnectOnDrop` on, a drop starts a reconnect to the same target after 3 seconds, then retries after 10 seconds, 30 seconds, 1 minute, and 2 minutes before giving up with a notification. Connecting or disconnecting from the panel cancels it. The widget follows drops through `nmcli`, so this needs NetworkManager's link probe to work.
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.BVisagie.protonvpn",
   "name": "Proton VPN",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "author": "BVisagie",
   "license": "MIT",
   "homepage": "https://github.com/BVisagie/omarchy-protonvpn",
@@ -27,7 +27,8 @@
       "rememberRecent": false,
       "barLabel": "none",
       "connectOnLogin": false,
-      "autoConnectWifi": false
+      "autoConnectWifi": false,
+      "cliUpdateCheck": "off"
     },
     "schema": [
       {
@@ -94,6 +95,17 @@
         "type": "boolean",
         "label": "Connect on Wi-Fi networks you have not trusted",
         "defaultValue": false
+      },
+      {
+        "key": "cliUpdateCheck",
+        "type": "enum",
+        "label": "Check the Arch mirrors for Proton VPN CLI updates",
+        "options": [
+          { "value": "off", "label": "Off" },
+          { "value": "daily", "label": "Daily" },
+          { "value": "weekly", "label": "Weekly" }
+        ],
+        "defaultValue": "off"
       }
     ]
   }
