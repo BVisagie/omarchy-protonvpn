@@ -26,7 +26,8 @@ Before tagging a release, load it in a real bar.
      line shows "→ <version>", **Update Proton VPN CLI** appears above CONNECT
      and is a cursor stop, and with the panel closed one notification arrives
      and opens the panel on click; it does not repeat after a shell reload;
-     remove both keys afterwards;
+     remove `cliMirrorVersion`, `cliLastCheckMs`, and `cliNotifiedVersion`
+     afterwards;
    - SETTINGS folds open and closed, and every value matches
      `protonvpn config list`;
    - QUICK CONNECT lists favorites and recents by full name, and `f` stars a row;

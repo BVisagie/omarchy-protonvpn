@@ -42,6 +42,6 @@ Started directly, only when you press the matching panel control:
 - `omarchy-install-app "Proton VPN CLI" proton-vpn-cli` opens Omarchy's installer in a floating terminal
 - `omarchy-launch-floating-terminal-with-presentation` with one fixed script, `read -rp 'Proton username: ' u && protonvpn signin -- "$u"`, for signing in. The script contains no values from the plugin.
 
-Started directly when the tunnel changes while the panel is closed:
+Started directly while the panel is closed:
 
 - `omarchy-notification-send` sends a fixed desktop notification when the tunnel drops (or connects, if enabled), when an automatic reconnect gives up, when the tunnel check first finds traffic or DNS outside the tunnel, or when a newer Proton VPN CLI version is first known (validated package versions only, after fixed text). CLI-supplied server names only ever follow fixed text in the body. Clicking it runs `omarchy-shell io.github.BVisagie.protonvpn open`.

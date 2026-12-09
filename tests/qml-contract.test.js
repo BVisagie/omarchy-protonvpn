@@ -245,7 +245,9 @@ describe("QML scheduler contract", () => {
   it("never saves settings before the bar has handed them over", () => {
     assert.match(service, /function setSettings\(next\) \{\n\s*var first = !_settingsLoaded\n\s*var scheduleBefore = first \? "off" : cliUpdateCheck\n\s*_settingsLoaded = true\n\s*settings = next \|\| \(\{\}\)/)
     // Only a switch from a schedule to off forgets the mirror answer, after the change settles.
-    assert.match(service, /if \(scheduleBefore !== "off" && cliUpdateCheck === "off"\) Qt\.callLater\(forgetCliMirrorCheck\)/)
+    assert.match(service, /if \(scheduleBefore !== "off" && cliUpdateCheck === "off"\) Qt\.callLater\(forgetCliMirrorCheck\)\n\s*else Qt\.callLater\(evaluateCliUpdateNotice\)/)
+    // An automatic check that finishes after the schedule was switched off saves nothing.
+    assert.match(service, /if \(automatic && cliUpdateCheck === "off"\) return\n/)
     assert.doesNotMatch(service, /onCliUpdateCheckChanged/)
     assert.match(service, /function saveSettings\(patch\) \{\n\s*if \(!_settingsLoaded\) return/)
     assert.match(service, /function evaluateCliUpdateNotice\(\) \{\n\s*if \(!_settingsLoaded \|\| !_cliPackageReady\) return/)

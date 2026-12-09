@@ -259,10 +259,12 @@ Item {
     var scheduleBefore = first ? "off" : cliUpdateCheck
     _settingsLoaded = true
     settings = next || ({})
-    if (first) evaluateCliUpdateNotice()
-    // Switching the schedule off forgets what it found; a manual Check
-    // records it again. Saved after this change settles, not inside it.
+    // Both save, so both wait until this change settles. Switching the
+    // schedule off forgets what it found (a manual Check records it again);
+    // any other change, such as notifications turned on, may announce a
+    // version that is still pending.
     if (scheduleBefore !== "off" && cliUpdateCheck === "off") Qt.callLater(forgetCliMirrorCheck)
+    else Qt.callLater(evaluateCliUpdateNotice)
   }
 
   function forgetCliMirrorCheck() {
@@ -1464,6 +1466,8 @@ Item {
       var automatic = _cliCheckAutomatic
       _cliCheckAutomatic = false
       if (!automatic) cliChecking = false
+      // The schedule was switched off while it ran: drop the answer.
+      if (automatic && cliUpdateCheck === "off") return
       // 2 means no updates at all; 0 lists them.
       if (result.exitCode === 2 || result.exitCode === 0) {
         var found = result.exitCode === 0 ? (Model.parseCheckUpdates(result.stdout) || "") : ""
