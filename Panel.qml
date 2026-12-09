@@ -255,15 +255,11 @@ Panel {
         rows.push(["config:port-forwarding", "config:moderate-nat"])
         rows.push(["config:anonymous-crash-reports"])
       }
-      // The footer line shows even when settings failed to load.
+      // The CLI and account rows show even when settings failed to load.
       if (settingsOpen) {
-        var footer = []
-        if (signOutConfirm) footer = ["so-cancel", "so-confirm"]
-        else {
-          if (cliInfo.installed !== "") footer.push("cli-check")
-          if (signOutAvailable) footer.push("signout")
-        }
-        if (footer.length > 0) rows.push(footer)
+        if (cliInfo.installed !== "") rows.push(["cli-check"])
+        if (signOutConfirm) rows.push(["so-cancel", "so-confirm"])
+        else if (signOutAvailable) rows.push(["signout"])
       }
     }
     return rows
@@ -390,7 +386,7 @@ Panel {
     signOutConfirm = true
     cursorActive = true
     focusSection = "so-cancel"
-    scrollItemIntoView(cliFooter)
+    scrollItemIntoView(accountRow)
   }
 
   function cancelSignOut() {
@@ -600,9 +596,8 @@ Panel {
     else if (focusSection === "dns") scrollItemIntoView(dnsField)
     else if (focusSection === "ks-cancel" || focusSection === "ks-confirm") scrollItemIntoView(ksConfirm)
     else if (focusSection === "trust") scrollItemIntoView(trustRow)
-    else if (focusSection === "cli-check") scrollItemIntoView(cliFooter)
-    else if (focusSection === "signout") scrollItemIntoView(cliFooter)
-    else if (focusSection === "so-cancel" || focusSection === "so-confirm") scrollItemIntoView(cliFooter)
+    else if (focusSection === "cli-check") scrollItemIntoView(cliRow)
+    else if (focusSection === "signout" || focusSection === "so-cancel" || focusSection === "so-confirm") scrollItemIntoView(accountRow)
     else if (focusSection.indexOf("config:") === 0) scrollItemIntoView(findSection(settingsBody, focusSection) || settingsBody)
   }
 
@@ -1601,119 +1596,156 @@ Panel {
               SwitchPair { leftKey: "port-forwarding"; rightKey: "moderate-nat" }
               SwitchPair { leftKey: "anonymous-crash-reports"; rightKey: "" }
 
-              // Proton VPN CLI updates on one line: what the last check found, Check, and
-              // Sign out while disconnected. The version itself is on the
-              // panel's last line and the Update row above CONNECT, so it is
-              // not repeated here. Signing out swaps the line for its confirm,
-              // so nothing grows.
-              Item {
+              // Below the settings, two rows that are not settings of their
+              // own, each labelled like a setting: the Proton VPN CLI, with
+              // what the last update check found and Check; and the Proton VPN
+              // account, with Sign out while disconnected. Signing out swaps
+              // the account row for its confirm, so nothing grows.
+              Column {
                 id: cliFooter
                 visible: root.cliInfo.installed !== "" || root.signOutAvailable || root.signOutConfirm
                 width: parent.width
-                implicitHeight: footerRow.implicitHeight + Style.spacing.rowGap * 2
+                topPadding: Style.space(8)
 
                 Rectangle {
-                  anchors.left: parent.left
-                  anchors.right: parent.right
-                  anchors.top: parent.top
-                  anchors.topMargin: Style.space(4)
+                  width: parent.width
                   height: 1
                   color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14)
                 }
 
-                RowLayout {
-                  id: footerRow
-                  anchors.left: parent.left
-                  anchors.right: parent.right
-                  anchors.bottom: parent.bottom
-                  anchors.leftMargin: Style.spacing.controlPaddingX
-                  anchors.rightMargin: Style.spacing.controlPaddingX
-                  spacing: Style.spacing.rowGap
+                Item {
+                  id: cliRow
+                  visible: root.cliInfo.installed !== ""
+                  width: parent.width
+                  implicitHeight: Math.max(Style.spacing.controlHeight, cliRowLayout.implicitHeight + Style.space(4))
 
-                  Text {
-                    id: cliBlock
-                    Layout.fillWidth: true
-                    textFormat: Text.PlainText
-                    elide: Text.ElideRight
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.body
-                    color: root.signOutConfirm ? root.urgent : root.foreground
-                    text: root.signOutConfirm
-                      ? root.tr("signout.ask", "Sign out?")
-                      : (root.cliInfo.installed !== "" ? root.tr("cli.updatesLabel", "Proton VPN CLI updates") : "")
+                  RowLayout {
+                    id: cliRowLayout
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: Style.spacing.controlPaddingX
+                    anchors.rightMargin: Style.spacing.controlPaddingX
+                    spacing: Style.spacing.controlGap
 
                     Text {
-                      x: parent.contentWidth + Style.space(6)
-                      width: Math.max(0, parent.width - x)
-                      anchors.baseline: parent.baseline
+                      Layout.fillWidth: true
                       textFormat: Text.PlainText
                       elide: Text.ElideRight
                       font.family: root.fontFamily
                       font.pixelSize: Style.font.body
-                      color: root.signOutConfirm ? root.dim
-                        : (vpn.cliCheckError !== "" ? root.urgent : (root.cliInfo.newer ? Commons.Color.accent : root.dim))
-                      text: root.signOutConfirm
-                        ? root.tr("signout.favoritesStay", "Favorites stay.")
-                        : (vpn.cliCheckError !== "" ? "· " + root.tr("cli.checkFailedShort", "check failed")
-                          : (root.cliInfo.status !== "" ? "· " + root.cliInfo.status : ""))
+                      color: root.foreground
+                      text: root.tr("cli.rowLabel", "Proton VPN CLI")
+                    }
+
+                    // Shrinks before the label does.
+                    Text {
+                      Layout.fillWidth: true
+                      Layout.maximumWidth: implicitWidth
+                      horizontalAlignment: Text.AlignRight
+                      textFormat: Text.PlainText
+                      elide: Text.ElideRight
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.body
+                      color: vpn.cliCheckError !== "" ? root.urgent : (root.cliInfo.newer ? Commons.Color.accent : root.dim)
+                      text: vpn.cliCheckError !== "" ? root.tr("cli.checkFailedShort", "Check failed") : root.cliInfo.status
+                    }
+
+                    TipButton {
+                      bordered: true
+                      verticalPadding: Style.space(3)
+                      text: vpn.cliChecking ? root.tr("cli.checking", "Checking…") : root.tr("cli.check", "Check")
+                      section: "cli-check"
+                      tip: (vpn.cliCheckError !== "" ? vpn.cliCheckError + " " : "")
+                        + (root.cliInfo.source !== "" ? root.tr("cli.latestFrom", "Latest from %1.").arg(root.cliInfo.source) + " " : "")
+                        + root.tr("cli.checkTip", "Asks your Arch mirrors with checkupdates. Otherwise they are asked only on the schedule you turn on in the widget settings.")
+                      hasCursor: root.cursorActive && root.focusSection === "cli-check"
+                      foreground: root.foreground
+                      fontFamily: root.fontFamily
+                      onClicked: vpn.checkCliUpdates()
                     }
                   }
+                }
 
-                  TipButton {
-                    visible: !root.signOutConfirm && root.cliInfo.installed !== ""
-                    bordered: true
-                    verticalPadding: Style.space(3)
-                    text: vpn.cliChecking ? root.tr("cli.checking", "Checking…") : root.tr("cli.check", "Check")
-                    section: "cli-check"
-                    tip: (vpn.cliCheckError !== "" ? vpn.cliCheckError + " " : "")
-                      + (root.cliInfo.source !== "" ? root.tr("cli.latestFrom", "Latest from %1.").arg(root.cliInfo.source) + " " : "")
-                      + root.tr("cli.checkTip", "Asks your Arch mirrors with checkupdates. Otherwise they are asked only on the schedule you turn on in the widget settings.")
-                    hasCursor: root.cursorActive && root.focusSection === "cli-check"
-                    foreground: root.foreground
-                    fontFamily: root.fontFamily
-                    onClicked: vpn.checkCliUpdates()
-                  }
+                Item {
+                  id: accountRow
+                  visible: root.signOutAvailable || root.signOutConfirm
+                  width: parent.width
+                  implicitHeight: Math.max(Style.spacing.controlHeight, accountRowLayout.implicitHeight + Style.space(4))
 
-                  // Quiet until the cursor reaches it, then red: it is the one
-                  // destructive action here.
-                  TipButton {
-                    id: signOutRow
-                    readonly property bool armed: root.cursorActive && root.focusSection === "signout"
-                    visible: !root.signOutConfirm && root.signOutAvailable
-                    bordered: armed
-                    verticalPadding: Style.space(3)
-                    text: root.tr("signout.title", "Sign out")
-                    section: "signout"
-                    tip: root.tr("signout.tip", "Clears the Proton VPN CLI's settings; signing in again needs your password and 2FA. Favorites stay.")
-                    hasCursor: armed
-                    foreground: armed ? root.urgent : root.foreground
-                    fontFamily: root.fontFamily
-                    onClicked: root.askSignOut()
-                  }
+                  RowLayout {
+                    id: accountRowLayout
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.leftMargin: Style.spacing.controlPaddingX
+                    anchors.rightMargin: Style.spacing.controlPaddingX
+                    spacing: Style.spacing.controlGap
 
-                  Button {
-                    id: signOutConfirmRow
-                    visible: root.signOutConfirm
-                    bordered: true
-                    verticalPadding: Style.space(3)
-                    text: root.tr("action.cancel", "Cancel")
-                    hasCursor: root.cursorActive && root.focusSection === "so-cancel"
-                    foreground: root.foreground
-                    fontFamily: root.fontFamily
-                    onClicked: root.cancelSignOut()
-                    onHovered: function(on) { if (on) root.setFocusSection("so-cancel") }
-                  }
+                    Text {
+                      Layout.fillWidth: true
+                      textFormat: Text.PlainText
+                      elide: Text.ElideRight
+                      font.family: root.fontFamily
+                      font.pixelSize: Style.font.body
+                      color: root.signOutConfirm ? root.urgent : root.foreground
+                      text: root.signOutConfirm ? root.tr("signout.ask", "Sign out?") : root.tr("account.rowLabel", "Proton VPN account")
 
-                  Button {
-                    visible: root.signOutConfirm
-                    bordered: true
-                    verticalPadding: Style.space(3)
-                    text: root.tr("signout.title", "Sign out")
-                    hasCursor: root.cursorActive && root.focusSection === "so-confirm"
-                    foreground: root.urgent
-                    fontFamily: root.fontFamily
-                    onClicked: root.confirmSignOut()
-                    onHovered: function(on) { if (on) root.setFocusSection("so-confirm") }
+                      Text {
+                        visible: root.signOutConfirm
+                        x: parent.contentWidth + Style.space(6)
+                        width: Math.max(0, parent.width - x)
+                        anchors.baseline: parent.baseline
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        font.family: root.fontFamily
+                        font.pixelSize: Style.font.body
+                        color: root.dim
+                        text: root.tr("signout.favoritesStay", "Favorites stay.")
+                      }
+                    }
+
+                    // Bordered like Check, and red once the cursor reaches it:
+                    // it is the one destructive action here.
+                    TipButton {
+                      id: signOutRow
+                      readonly property bool armed: root.cursorActive && root.focusSection === "signout"
+                      visible: !root.signOutConfirm
+                      bordered: true
+                      verticalPadding: Style.space(3)
+                      text: root.tr("signout.title", "Sign out")
+                      section: "signout"
+                      tip: root.tr("signout.tip", "Clears the Proton VPN CLI's settings; signing in again needs your password and 2FA. Favorites stay.")
+                      hasCursor: armed
+                      foreground: armed ? root.urgent : root.foreground
+                      fontFamily: root.fontFamily
+                      onClicked: root.askSignOut()
+                    }
+
+                    Button {
+                      id: signOutConfirmRow
+                      visible: root.signOutConfirm
+                      bordered: true
+                      verticalPadding: Style.space(3)
+                      text: root.tr("action.cancel", "Cancel")
+                      hasCursor: root.cursorActive && root.focusSection === "so-cancel"
+                      foreground: root.foreground
+                      fontFamily: root.fontFamily
+                      onClicked: root.cancelSignOut()
+                      onHovered: function(on) { if (on) root.setFocusSection("so-cancel") }
+                    }
+
+                    Button {
+                      visible: root.signOutConfirm
+                      bordered: true
+                      verticalPadding: Style.space(3)
+                      text: root.tr("signout.title", "Sign out")
+                      hasCursor: root.cursorActive && root.focusSection === "so-confirm"
+                      foreground: root.urgent
+                      fontFamily: root.fontFamily
+                      onClicked: root.confirmSignOut()
+                      onHovered: function(on) { if (on) root.setFocusSection("so-confirm") }
+                    }
                   }
                 }
               }

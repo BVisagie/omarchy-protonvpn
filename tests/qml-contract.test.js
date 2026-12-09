@@ -271,9 +271,19 @@ describe("QML scheduler contract", () => {
     assert.equal((panel.match(/vpn\.updateSystem\(\)/g) || []).length, 2)
     assert.doesNotMatch(panel, /"cli-update"/)
     assert.doesNotMatch(panel, /cli\.installedVersion/)
-    assert.match(panel, /root\.tr\("cli\.updatesLabel", "Proton VPN CLI updates"\)/)
-    // The footer says what the check found, not which version is newer.
-    assert.match(panel, /: \(root\.cliInfo\.status !== "" \? "· " \+ root\.cliInfo\.status : ""\)\)/)
+    // SETTINGS has a Proton VPN CLI row that says what the check found, not
+    // which version is newer, and a separate account row for Sign out.
+    assert.match(panel, /text: root\.tr\("cli\.rowLabel", "Proton VPN CLI"\)/)
+    assert.match(panel, /text: vpn\.cliCheckError !== "" \? root\.tr\("cli\.checkFailedShort", "Check failed"\) : root\.cliInfo\.status\n/)
+    assert.match(panel, /root\.tr\("account\.rowLabel", "Proton VPN account"\)/)
+    const cliRow = panel.indexOf("id: cliRow")
+    const accountRow = panel.indexOf("id: accountRow")
+    assert.ok(cliRow !== -1 && accountRow > cliRow, "the account row follows the CLI row")
+    // A parent's visible must not read its children's: a hidden parent makes
+    // them read false, so it would never show.
+    assert.match(panel, /id: cliFooter\n\s*visible: root\.cliInfo\.installed !== "" \|\| root\.signOutAvailable \|\| root\.signOutConfirm\n/)
+    assert.ok(panel.indexOf('section: "cli-check"', cliRow) < accountRow, "Check sits on the CLI row")
+    assert.ok(panel.indexOf('section: "signout"', accountRow) > accountRow, "Sign out sits on the account row")
     assert.doesNotMatch(panel, /→/)
     // The last line names the installed version in the dim colour, never the newer one.
     assert.match(panel, /color: root\.dim\n\s*text: root\.cliVersionLine/)
@@ -531,8 +541,9 @@ describe("QML scheduler contract", () => {
     assert.match(panel, /function visibleFocusRows\(\)/)
     assert.match(panel, /rows\.push\(\["config:kill-switch", "config:vpn-accelerator"\]\)/)
     assert.match(panel, /rows\.push\(\["config:custom-dns", "config:ipv6"\]\)/)
-    assert.match(panel, /if \(signOutConfirm\) footer = \["so-cancel", "so-confirm"\]/)
-    const footer = panel.indexOf('if (signOutConfirm) footer = ["so-cancel", "so-confirm"]')
+    // The CLI row and the account row are rows of their own, below the settings.
+    assert.match(panel, /if \(cliInfo\.installed !== ""\) rows\.push\(\["cli-check"\]\)\n\s*if \(signOutConfirm\) rows\.push\(\["so-cancel", "so-confirm"\]\)\n\s*else if \(signOutAvailable\) rows\.push\(\["signout"\]\)/)
+    const footer = panel.indexOf('if (cliInfo.installed !== "") rows.push(["cli-check"])')
     const gate = panel.lastIndexOf("if (settingsOpen && vpn.configLoaded) {", footer)
     const close = panel.indexOf("rows.push([\"config:anonymous-crash-reports\"])\n      }", gate)
     assert.ok(gate !== -1 && close !== -1 && close < footer, "footer stops sit outside the settings-loaded guard")
