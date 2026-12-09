@@ -111,19 +111,38 @@ Item {
   // "login" or "wifi" while tryAutoConnect starts a connect; jobs keep it.
   property string _autoConnectKind: ""
 
-  // The CLI package. The local package database is read when a panel
-  // opens; the mirrors are asked only through checkCliUpdates(), which the
-  // user starts.
+  // The CLI package. The local package database is read when the CLI is
+  // found and when a panel opens; the mirrors are asked only through
+  // checkCliUpdates(), from the user's Check or the opt-in schedule.
   property string cliInstalled: ""
   property string cliRepo: ""
   property string cliRepoVersion: ""
   property double cliRepoSyncedMs: 0
-  property string cliMirrorVersion: ""
-  property double cliMirrorCheckedMs: 0
+  // The last mirror answer lives in the widget's shell.json entry, so a
+  // reload neither loses it nor asks the mirrors again.
+  readonly property string cliMirrorVersion: Model.storedPackageVersion(setting("cliMirrorVersion", ""))
+  readonly property double cliLastCheckMs: Model.storedTimestamp(setting("cliLastCheckMs", 0))
+  readonly property double cliMirrorCheckedMs: cliLastCheckMs
+  // The newest version a notification (or an open panel) has announced.
+  readonly property string cliNotifiedVersion: Model.storedPackageVersion(setting("cliNotifiedVersion", ""))
+  readonly property string cliUpdateCheck: Model.normalizeUpdateCheckSetting(setting("cliUpdateCheck", "off"))
   property bool cliChecking: false
   property string cliCheckError: ""
   property string _pkgStep: ""
   property double _pkgReadMs: 0
+  // True once the whole local read chain has finished for this CLI.
+  property bool _cliPackageReady: false
+  // An automatic check's failures stay quiet; they only delay the next try.
+  property bool _cliCheckAutomatic: false
+  property double _cliLastAttemptMs: 0
+  // After Update: watch the installed version until the terminal's update
+  // lands, for at most 15 minutes.
+  property bool _updatePolling: false
+  property int _updatePollTicks: 0
+  property string _updatingFromVersion: ""
+  // Settings arrive from the bar after load; until then a save would
+  // replace the whole entry with an empty one.
+  property bool _settingsLoaded: false
   readonly property var cliPackage: ({
     cliVersion: cliVersion,
     installed: cliInstalled,
@@ -234,13 +253,31 @@ Item {
     openPanels = Math.max(0, openPanels - 1)
   }
 
+  // The flag goes first: handlers that the new settings fire may save.
   function setSettings(next) {
+    var first = !_settingsLoaded
+    var scheduleBefore = first ? "off" : cliUpdateCheck
+    _settingsLoaded = true
     settings = next || ({})
+    // Both save, so both wait until this change settles, in this order.
+    // Switching the schedule off forgets what it found (a manual Check
+    // records it again); any change, such as notifications turned on, may
+    // announce a version that is still pending.
+    if (scheduleBefore !== "off" && cliUpdateCheck === "off") Qt.callLater(forgetCliMirrorCheck)
+    Qt.callLater(evaluateCliUpdateNotice)
+  }
+
+  function forgetCliMirrorCheck() {
+    if (cliUpdateCheck !== "off") return
+    if (setting("cliLastCheckMs", undefined) !== undefined || setting("cliMirrorVersion", undefined) !== undefined)
+      saveSettings({ cliLastCheckMs: undefined, cliMirrorVersion: undefined })
   }
 
   // The whole entry is replaced, so start from the live settings. Applied
-  // locally first; the shell.json write comes back as the same value.
+  // locally first; the shell.json write comes back as the same value. Never
+  // before the bar has handed the settings over.
   function saveSettings(patch) {
+    if (!_settingsLoaded) return
     var entry = ({})
     for (var key in settings) if (key !== "id") entry[key] = settings[key]
     for (var name in patch) {
@@ -448,6 +485,12 @@ Item {
       cliVersion = ""
       cliCommands = []
       compatibilityWarning = ""
+      cliInstalled = ""
+      cliRepo = ""
+      cliRepoVersion = ""
+      cliRepoSyncedMs = 0
+      _cliPackageReady = false
+      _updatePolling = false
       applyView(Model.classifyProbe({ cliMissing: true, exitCode: result.exitCode, stdout: "", stderr: "", timedOut: result.timedOut === true }, null, loc))
       return
     }
@@ -455,6 +498,8 @@ Item {
     requestStatusRefresh()
     watchLink()
     startLinkMonitor()
+    // Local reads only, so the update notice works with every panel closed.
+    if (!_cliPackageReady) readCliPackage(true)
   }
 
   function handleHelp(result) {
@@ -1333,21 +1378,67 @@ Item {
     packageProcess.running = true
   }
 
-  // Local reads only, at most once a minute.
-  function readCliPackage() {
-    if (!active || !installed || packageProcess.running || Date.now() - _pkgReadMs < 60000) return
+  // Local reads only, at most once a minute unless forced.
+  function readCliPackage(force) {
+    if (!active || !installed || packageProcess.running) return
+    if (force !== true && Date.now() - _pkgReadMs < 60000) return
     _pkgReadMs = Date.now()
     cliCheckError = ""
+    _cliPackageReady = false
     runPackageStep("installed", ["/usr/bin/pacman", "-Q", Model.CLI_PACKAGE], 5000)
   }
 
   // Asks the Arch mirrors, through pacman's checkupdates, in a temporary
-  // database of its own. Only ever started by the user.
-  function checkCliUpdates() {
+  // database of its own. Started by the user's Check, or by maybeAutoCheck()
+  // when the opt-in schedule is on.
+  function checkCliUpdates(automatic) {
     if (!active || packageProcess.running) return
-    cliChecking = true
-    cliCheckError = ""
+    _cliCheckAutomatic = automatic === true
+    _cliLastAttemptMs = Date.now()
+    if (!_cliCheckAutomatic) {
+      cliChecking = true
+      cliCheckError = ""
+    }
     runPackageStep("mirrors", ["/usr/bin/checkupdates", "--nocolor"], 90000)
+  }
+
+  // The schedule's gate. It waits out start-up, never runs while a
+  // connection is changing or Kill Switch blocks traffic (a failure then
+  // says nothing about the mirrors), and never during an update.
+  function maybeAutoCheck() {
+    var now = Date.now()
+    if (!active || !_settingsLoaded || cliUpdateCheck === "off" || !installed || cliInstalled === "") return
+    if (packageProcess.running || actionBusy || reconnectPending || autoConnectArmed || killSwitchBlocking || _updatePolling) return
+    if (now >= _startedMs && now - _startedMs < 300000) return
+    if (!Model.cliCheckDue(cliLastCheckMs, _cliLastAttemptMs, now, cliUpdateCheck)) return
+    checkCliUpdates(true)
+  }
+
+  function finishCliRead() {
+    _cliPackageReady = true
+    evaluateCliUpdateNotice()
+  }
+
+  // Once per new version: a toast with every panel closed, or only a mark
+  // when a panel already shows it.
+  function evaluateCliUpdateNotice() {
+    if (!active || !_settingsLoaded || !_cliPackageReady) return
+    var decision = Model.cliUpdateNotification(Model.cliVersionInfo(cliPackage, Date.now(), loc), {
+      setting: notificationSetting,
+      openPanels: openPanels,
+      notifiedVersion: cliNotifiedVersion
+    }, loc)
+    if (decision.note) sendNotification(decision.note)
+    if (decision.markVersion !== "") saveSettings({ cliNotifiedVersion: decision.markVersion })
+  }
+
+  function pollCliUpdate() {
+    if (++_updatePollTicks > 180) {
+      _updatePolling = false
+      return
+    }
+    if (!active || packageProcess.running) return
+    runPackageStep("updatePoll", ["/usr/bin/pacman", "-Q", Model.CLI_PACKAGE], 5000)
   }
 
   function handlePackageStep(result) {
@@ -1363,18 +1454,44 @@ Item {
       cliRepoVersion = sync ? sync.version : ""
       // The repo name was validated; its database's age says how fresh "latest" is.
       if (sync) runPackageStep("synced", ["/usr/bin/stat", "-c", "%Y", "/var/lib/pacman/sync/" + sync.repo + ".db"], 5000)
+      else {
+        cliRepoSyncedMs = 0
+        finishCliRead()
+      }
     } else if (step === "synced") {
       var seconds = ok ? parseInt(String(result.stdout || "").trim(), 10) : 0
       cliRepoSyncedMs = seconds > 0 ? seconds * 1000 : 0
+      finishCliRead()
     } else if (step === "mirrors") {
-      cliChecking = false
+      var automatic = _cliCheckAutomatic
+      _cliCheckAutomatic = false
+      if (!automatic) cliChecking = false
+      // The schedule was switched off while it ran: drop the answer.
+      if (automatic && cliUpdateCheck === "off") return
       // 2 means no updates at all; 0 lists them.
       if (result.exitCode === 2 || result.exitCode === 0) {
-        cliMirrorVersion = result.exitCode === 0 ? (Model.parseCheckUpdates(result.stdout) || "") : ""
-        cliMirrorCheckedMs = Date.now()
-      } else {
+        var found = result.exitCode === 0 ? (Model.parseCheckUpdates(result.stdout) || "") : ""
+        saveSettings({ cliLastCheckMs: Date.now(), cliMirrorVersion: found !== "" ? found : undefined })
+        evaluateCliUpdateNotice()
+      } else if (!automatic) {
         cliCheckError = tr("cli.checkFailed", "Could not reach the Arch mirrors.")
       }
+    } else if (step === "updatePoll") {
+      var next = ok ? Model.parseInstalledPackage(result.stdout) : ""
+      // A failed or locked read is not a change.
+      if (next === "" || !_updatePolling) return
+      if (_updatingFromVersion === "") {
+        _updatingFromVersion = next
+        return
+      }
+      if (next === _updatingFromVersion) return
+      _updatePolling = false
+      cliInstalled = next
+      if (cliMirrorVersion !== "" && Model.comparePackageVersions(next, cliMirrorVersion) >= 0) saveSettings({ cliMirrorVersion: undefined })
+      if (actionStatus === tr("cli.updating", "Updating in a terminal…")) actionStatus = ""
+      readCliPackage(true)
+      // The new CLI's version and commands, for the compatibility notice.
+      enqueue({ type: "help", command: ["protonvpn", "--help"], timeout: 5000 })
     }
   }
 
@@ -1437,9 +1554,12 @@ Item {
     Quickshell.execDetached(Model.UPDATE_LAUNCHER)
     actionStatus = tr("cli.updating", "Updating in a terminal…")
     actionStatusTimer.restart()
-    // Read the installed version again once the panel next opens; the mirror
-    // answer goes stale by itself once the CLI or the database catches up.
+    // Watch for the new version; the mirror answer goes stale by itself
+    // once the CLI or the database catches up.
     _pkgReadMs = 0
+    _updatingFromVersion = cliInstalled
+    _updatePollTicks = 0
+    _updatePolling = installed
   }
 
   function configDisplayValue(key) {
@@ -1547,6 +1667,27 @@ Item {
     id: reconnectTimer
     repeat: false
     onTriggered: root.tryReconnect()
+  }
+
+  // Only decides whether the opt-in mirror check is due; no I/O of its own,
+  // so a short tick costs nothing and the first check lands soon after the
+  // start-up wait.
+  Timer {
+    id: cliCheckTimer
+    interval: 300000
+    repeat: true
+    running: root.active && root.installed && root.cliUpdateCheck !== "off"
+    // Also when the schedule is switched on; the start-up wait still applies.
+    triggeredOnStart: true
+    onTriggered: root.maybeAutoCheck()
+  }
+
+  Timer {
+    id: cliUpdatePollTimer
+    interval: 5000
+    repeat: true
+    running: root.active && root._updatePolling
+    onTriggered: root.pollCliUpdate()
   }
 
   Timer {

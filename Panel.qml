@@ -104,6 +104,11 @@ Panel {
   readonly property bool signOutAvailable: view.state === Model.STATES.disconnected
   readonly property var statusLines: statusLineList()
   readonly property var cliInfo: Model.cliVersionInfo(vpn.cliPackage, Date.now() + nowTick, root.loc)
+  // A newer CLI is offered outside SETTINGS too, in every state with the CLI
+  // installed: in a degraded one the update may be the fix.
+  readonly property bool showUpdateCli: vpn.installed && cliInfo.newer && !vpn.actionBusy
+  readonly property string cliVersionLine: vpn.installed ? Model.cliVersionText(cliInfo, root.loc) : ""
+  onShowUpdateCliChanged: ensureCursor()
   // Disconnected, or connecting: the button under CONNECT starts the
   // connection; connected with edited choices, it switches.
   readonly property bool showConnectButton: offerSwitch || view.state === Model.STATES.disconnected
@@ -228,6 +233,7 @@ Panel {
     if (view.state === Model.STATES.signedOut) rows.push(["signin"])
     if (copyCommand !== "") rows.push(["copy"])
     if (vpn.countriesError !== "" || vpn.citiesError !== "") rows.push(["retry-locations"])
+    if (showUpdateCli) rows.push(["update-cli"])
     if (showWrites && vpn.installed) {
       rows.push(["mode"])
       var place = []
@@ -341,7 +347,7 @@ Panel {
     else if (focusSection === "ks-confirm") confirmKillSwitch()
     else if (focusSection === "trust") vpn.toggleTrustedNetwork(vpn.wifiName)
     else if (focusSection === "cli-check") vpn.checkCliUpdates()
-    else if (focusSection === "cli-update") vpn.updateSystem()
+    else if (focusSection === "cli-update" || focusSection === "update-cli") vpn.updateSystem()
     else if (focusSection === "signout") askSignOut()
     else if (focusSection === "so-cancel") cancelSignOut()
     else if (focusSection === "so-confirm") confirmSignOut()
@@ -581,6 +587,7 @@ Panel {
     if (focusSection === "header") scrollItemIntoView(header)
     else if (focusSection === "refresh") scrollItemIntoView(header)
     else if (focusSection === "retry-locations") scrollItemIntoView(retryLocationsRow)
+    else if (focusSection === "update-cli") scrollItemIntoView(updateCliRow)
     else if (focusSection === "copy") scrollItemIntoView(copyRow)
     else if (focusSection === "install") scrollItemIntoView(installRow)
     else if (focusSection === "signin") scrollItemIntoView(signInRow)
@@ -742,6 +749,7 @@ Panel {
     }
     function onCountriesChanged() { root.ensureCursor() }
     function onCitiesChanged() { root.ensureCursor() }
+    function onCliPackageChanged() { root.ensureCursor() }
   }
 
   IpcHandler {
@@ -1158,6 +1166,17 @@ Panel {
             subtitle: vpn.countriesError !== "" ? vpn.countriesError : vpn.citiesError
             sectionName: "retry-locations"
             onActivated: root.retryLocations()
+          }
+
+          ActionRow {
+            id: updateCliRow
+            visible: root.showUpdateCli
+            width: parent.width
+            title: root.tr("cli.updateRow", "Update Proton VPN CLI")
+            subtitle: root.tr("cli.updateRowHint", "%1 → %2 · Opens Omarchy's system update in a terminal.").arg(root.cliInfo.installed).arg(root.cliInfo.latest)
+            tipText: root.tr("cli.updateTip", "Opens Omarchy's system update in a terminal. It updates every package, the Proton VPN CLI included.")
+            sectionName: "update-cli"
+            onActivated: vpn.updateSystem()
           }
           }
 
@@ -1648,7 +1667,7 @@ Panel {
                     section: "cli-check"
                     tip: (vpn.cliCheckError !== "" ? vpn.cliCheckError + " " : "")
                       + (root.cliInfo.source !== "" ? root.tr("cli.latestFrom", "Latest from %1.").arg(root.cliInfo.source) + " " : "")
-                      + root.tr("cli.checkTip", "Asks your Arch mirrors with checkupdates. Nothing else reaches the network.")
+                      + root.tr("cli.checkTip", "Asks your Arch mirrors with checkupdates. Otherwise they are asked only on the schedule you turn on in the widget settings.")
                     hasCursor: root.cursorActive && root.focusSection === "cli-check"
                     foreground: root.foreground
                     fontFamily: root.fontFamily
@@ -1714,17 +1733,46 @@ Panel {
             }
           }
 
-          // Which plugin code runs, for bug reports; shown in every state.
-          Text {
-            width: parent.width
-            rightPadding: Style.spacing.controlPaddingX
-            horizontalAlignment: Text.AlignRight
-            textFormat: Text.PlainText
-            elide: Text.ElideLeft
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-            color: root.dim
-            text: Model.pluginVersionText(vpn.pluginBuild, root.loc)
+          // Which CLI and plugin code run, for bug reports; shown in every
+          // state. The CLI half shrinks first and turns the accent colour
+          // when a newer CLI is known.
+          RowLayout {
+            width: parent.width - Style.spacing.controlPaddingX
+            spacing: Style.space(6)
+
+            Item { Layout.fillWidth: true }
+
+            Text {
+              id: cliVersionText
+              visible: root.cliVersionLine !== ""
+              // Fills up to its own width, then elides; the plugin half keeps
+              // its width, as items without fillWidth do.
+              Layout.fillWidth: true
+              Layout.maximumWidth: implicitWidth
+              textFormat: Text.PlainText
+              elide: Text.ElideRight
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              color: root.cliInfo.newer ? Commons.Color.accent : root.dim
+              text: root.cliVersionLine
+            }
+
+            Text {
+              visible: cliVersionText.visible
+              textFormat: Text.PlainText
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              color: root.dim
+              text: "·"
+            }
+
+            Text {
+              textFormat: Text.PlainText
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.caption
+              color: root.dim
+              text: Model.pluginVersionText(vpn.pluginBuild, root.loc)
+            }
           }
         }
       }

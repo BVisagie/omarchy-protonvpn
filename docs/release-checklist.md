@@ -19,8 +19,15 @@ Before tagging a release, load it in a real bar.
    - the bar icon and tooltip for connected and disconnected;
    - the panel opens, the keyboard cursor moves through every row, and `Esc`
      closes it (with a tooltip showing, the first `Esc` hides the tooltip);
-   - the foot of the panel reads "Plugin <version> · <commit>", with
-     ", modified" after you change a tracked file;
+   - the foot of the panel reads "CLI <version> · Plugin <version> · <commit>",
+     with ", modified" after you change a tracked file;
+   - with `cliMirrorVersion` set to a newer version and `cliLastCheckMs` to
+     the current time in milliseconds (`omarchy bar set … --json`), the foot
+     line shows "→ <version>", **Update Proton VPN CLI** appears above CONNECT
+     and is a cursor stop, and with the panel closed one notification arrives
+     and opens the panel on click; it does not repeat after a shell reload;
+     remove `cliMirrorVersion`, `cliLastCheckMs`, and `cliNotifiedVersion`
+     afterwards;
    - SETTINGS folds open and closed, and every value matches
      `protonvpn config list`;
    - QUICK CONNECT lists favorites and recents by full name, and `f` stars a row;
@@ -50,5 +57,5 @@ Before tagging a release, load it in a real bar.
      from one updates the other.
 8. Every merge to `main` reaches installs, so any pull request that changes
    shipped code bumps the version: `manifest.json`, `VERSION` in `Model.js`, and
-   `CHANGELOG.md` together. After merging, date the changelog entry, then tag
-   that commit `v<version>`.
+   `CHANGELOG.md` together. Date the changelog entry in that pull request once
+   it is ready to merge, then tag the merge commit `v<version>`.

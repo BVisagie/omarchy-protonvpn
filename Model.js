@@ -1,6 +1,6 @@
 var PLUGIN_ID = "io.github.BVisagie.protonvpn"
 // tests/manifest.test.js keeps this equal to manifest.json's version.
-var VERSION = "1.7.0"
+var VERSION = "1.8.0"
 var CLI_PACKAGE = "proton-vpn-cli"
 // The CLI this plugin needs, and the newest it is tested with. Omarchy
 // installs from its own stable mirror, which can trail Arch's extra, so
@@ -1832,11 +1832,12 @@ function normalizeNotificationSetting(value) {
 }
 
 // Nerd Font glyphs for omarchy-notification-send: shield-lock, shield-off,
-// and shield-alert.
+// shield-alert, and arrow-up-circle.
 var NOTIFICATION_GLYPHS = {
   connected: "\uDB82\uDD9D",
   dropped: "\uDB82\uDD9E",
-  blocked: "\uDB83\uDECC"
+  blocked: "\uDB83\uDECC",
+  update: "\uDB80\uDC5D"
 }
 
 // Every body starts with fixed text, so CLI-supplied server names can never
@@ -2035,6 +2036,88 @@ function cliVersionInfo(pkg, nowMs, loc) {
     status: installed === "" ? "" : (latest === "" ? "" : (newer
       ? say(loc, "cli.updateAvailable", "Update available")
       : say(loc, "cli.upToDate", "Up to date")))
+  }
+}
+
+// The CLI half of the panel's last line: "CLI 1.1.1-1", or "CLI 1.1.1-1 →
+// 1.2.0-1" when a newer one is known. Full package versions, so a rebuild
+// (1.1.1-1 → 1.1.1-2) still reads as an update.
+function cliVersionText(info, loc) {
+  var i = info || {}
+  var installed = String(i.installed || "")
+  if (installed === "") return ""
+  var text = fill(say(loc, "cli.footVersion", "CLI %1"), installed)
+  return i.newer === true && String(i.latest || "") !== "" ? text + " → " + String(i.latest) : text
+}
+
+// The upstream part of a package version, without epoch or pkgrel.
+function upstreamVersion(value) {
+  return parseEvr(value).version
+}
+
+// Values read back from the widget's shell.json entry are untrusted.
+function storedPackageVersion(value) {
+  var v = typeof value === "string" ? value : ""
+  return PACKAGE_VERSION.test(v) ? v : ""
+}
+
+function storedTimestamp(value) {
+  var n = Number(value)
+  return typeof value === "number" && isFinite(n) && n > 0 ? n : 0
+}
+
+// The opt-in automatic check. "off" never asks the mirrors on its own.
+var CLI_UPDATE_CHECKS = ["off", "daily", "weekly"]
+var CLI_CHECK_INTERVAL_MS = { daily: 24 * 3600000, weekly: 7 * 24 * 3600000 }
+// After a failed automatic check, wait this long before trying again.
+var CLI_CHECK_RETRY_MS = 3600000
+
+function normalizeUpdateCheckSetting(value) {
+  var v = String(value === undefined || value === null ? "" : value)
+  return CLI_UPDATE_CHECKS.indexOf(v) !== -1 ? v : "off"
+}
+
+// A clock that jumped backwards never blocks a check: a last success or
+// attempt in the future counts as long ago.
+function cliCheckDue(lastSuccessMs, lastAttemptMs, nowMs, interval) {
+  var mode = normalizeUpdateCheckSetting(interval)
+  if (mode === "off") return false
+  var now = Number(nowMs)
+  if (!isFinite(now)) return false
+  var attempt = Number(lastAttemptMs) || 0
+  if (attempt > 0 && now - attempt >= 0 && now - attempt < CLI_CHECK_RETRY_MS) return false
+  var success = Number(lastSuccessMs) || 0
+  if (!(success > 0) || success > now) return true
+  return now - success >= CLI_CHECK_INTERVAL_MS[mode]
+}
+
+// Whether a newer CLI deserves a notification. markVersion is the version to
+// remember as announced: an open panel already shows it, so it is marked
+// without a toast. Nothing is marked with notifications off, so turning them
+// on later still announces it once.
+function cliUpdateNotification(info, ctx, loc) {
+  var i = info || {}
+  var c = ctx || {}
+  var none = { note: null, markVersion: "" }
+  var installed = String(i.installed || "")
+  var latest = String(i.latest || "")
+  if (i.newer !== true || !PACKAGE_VERSION.test(installed) || !PACKAGE_VERSION.test(latest)) return none
+  if (latest === String(c.notifiedVersion || "")) return none
+  if (normalizeNotificationSetting(c.setting) === "off") return none
+  if (c.openPanels > 0) return { note: null, markVersion: latest }
+  // Upstream versions only: a rebuild of the tested version is still tested.
+  var untested = rpmvercmp(upstreamVersion(latest), MAX_TESTED_CLI_VERSION) > 0
+  var body = untested
+    ? fill(say(loc, "cliNotice.bodyUntested", "Version %1 is available; %2 is installed. This plugin is tested with %3."), latest, installed, MAX_TESTED_CLI_VERSION)
+    : fill(say(loc, "cliNotice.body", "Version %1 is available; %2 is installed."), latest, installed)
+  return {
+    note: {
+      summary: say(loc, "cliNotice.summary", "Proton VPN CLI update"),
+      body: body,
+      urgency: "low",
+      glyph: NOTIFICATION_GLYPHS.update
+    },
+    markVersion: latest
   }
 }
 
@@ -2428,6 +2511,15 @@ if (typeof module !== "undefined") {
     parseCheckUpdates: parseCheckUpdates,
     comparePackageVersions: comparePackageVersions,
     cliVersionInfo: cliVersionInfo,
+    cliVersionText: cliVersionText,
+    upstreamVersion: upstreamVersion,
+    storedPackageVersion: storedPackageVersion,
+    storedTimestamp: storedTimestamp,
+    CLI_UPDATE_CHECKS: CLI_UPDATE_CHECKS,
+    CLI_CHECK_RETRY_MS: CLI_CHECK_RETRY_MS,
+    normalizeUpdateCheckSetting: normalizeUpdateCheckSetting,
+    cliCheckDue: cliCheckDue,
+    cliUpdateNotification: cliUpdateNotification,
     RECONNECT_DELAYS_MS: RECONNECT_DELAYS_MS,
     normalizeBooleanSetting: normalizeBooleanSetting,
     reconnectAbandoned: reconnectAbandoned,
