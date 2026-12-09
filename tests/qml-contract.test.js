@@ -273,9 +273,9 @@ describe("QML scheduler contract", () => {
     assert.doesNotMatch(panel, /cli\.installedVersion/)
     // SETTINGS has a Proton VPN CLI row that says what the check found, not
     // which version is newer, and a separate account row for Sign out.
-    assert.match(panel, /text: root\.tr\("cli\.rowLabel", "Proton VPN CLI"\)/)
+    assert.match(panel, /text: root\.tr\("cli\.rowLabel", "Proton CLI"\)/)
     assert.match(panel, /text: vpn\.cliCheckError !== "" \? root\.tr\("cli\.checkFailedShort", "Check failed"\) : root\.cliInfo\.status\n/)
-    assert.match(panel, /root\.tr\("account\.rowLabel", "Proton VPN account"\)/)
+    assert.match(panel, /root\.tr\("account\.rowLabel", "Proton account"\)/)
     const cliRow = panel.indexOf("id: cliRow")
     const accountRow = panel.indexOf("id: accountRow")
     assert.ok(cliRow !== -1 && accountRow > cliRow, "the account row follows the CLI row")

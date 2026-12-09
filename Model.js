@@ -2039,12 +2039,12 @@ function cliVersionInfo(pkg, nowMs, loc) {
   }
 }
 
-// The CLI half of the panel's last line, "Proton VPN CLI 1.1.1-1": which CLI runs, with
+// The CLI half of the panel's last line, "Proton CLI 1.1.1-1": which CLI runs, with
 // its full package version. A newer one is offered by the row above CONNECT,
 // not here, so the line never repeats it.
 function cliVersionText(info, loc) {
   var installed = String((info || {}).installed || "")
-  return installed === "" ? "" : fill(say(loc, "cli.footVersion", "Proton VPN CLI %1"), installed)
+  return installed === "" ? "" : fill(say(loc, "cli.footVersion", "Proton CLI %1"), installed)
 }
 
 // The upstream part of a package version, without epoch or pkgrel.

@@ -19,13 +19,13 @@ Before tagging a release, load it in a real bar.
    - the bar icon and tooltip for connected and disconnected;
    - the panel opens, the keyboard cursor moves through every row, and `Esc`
      closes it (with a tooltip showing, the first `Esc` hides the tooltip);
-   - the foot of the panel reads "Proton VPN CLI <version> · Plugin <version> · <commit>",
+   - the foot of the panel reads "Proton CLI <version> · Plugin <version> · <commit>",
      with ", modified" after you change a tracked file;
    - with `cliMirrorVersion` set to a newer version and `cliLastCheckMs` to
      the current time in milliseconds (`omarchy bar set … --json`), the foot
      line still shows only the installed version, **Update Proton VPN CLI**
      appears above CONNECT naming the new version and is a cursor stop, the
-     **Proton VPN CLI** row in SETTINGS reads "Update available" with no Update
+     **Proton CLI** row in SETTINGS reads "Update available" with no Update
      button of its own, and with the panel closed one notification arrives
      and opens the panel on click; it does not repeat after a shell reload;
      remove `cliMirrorVersion`, `cliLastCheckMs`, and `cliNotifiedVersion`
@@ -34,8 +34,8 @@ Before tagging a release, load it in a real bar.
      `protonvpn config list`;
    - QUICK CONNECT lists favorites and recents by full name, and `f` stars a row;
    - SETTINGS fits without scrolling in a usual state (connected, five QUICK
-     CONNECT rows), and ends with the **Proton VPN CLI** row (a status and
-     Check) and, while disconnected, the **Proton VPN account** row (Sign out);
+     CONNECT rows), and ends with the **Proton CLI** row (a status and
+     Check) and, while disconnected, the **Proton account** row (Sign out);
    - a desktop notification arrives when the tunnel goes down while the panel is
      closed (only when it is safe to drop the VPN);
    - `omarchy-shell io.github.BVisagie.protonvpn statusJson` prints JSON, and

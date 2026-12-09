@@ -1597,15 +1597,16 @@ Panel {
               SwitchPair { leftKey: "anonymous-crash-reports"; rightKey: "" }
 
               // Below the settings, two rows that are not settings of their
-              // own, each labelled like a setting: the Proton VPN CLI, with
-              // what the last update check found and Check; and the Proton VPN
-              // account, with Sign out while disconnected. Signing out swaps
+              // own, each labelled like a setting: the Proton CLI, with what
+              // the last update check found and Check; and the Proton account,
+              // with Sign out while disconnected. Signing out swaps
               // the account row for its confirm, so nothing grows.
               Column {
                 id: cliFooter
                 visible: root.cliInfo.installed !== "" || root.signOutAvailable || root.signOutConfirm
                 width: parent.width
                 topPadding: Style.space(8)
+                spacing: Style.space(6)
 
                 Rectangle {
                   width: parent.width
@@ -1635,7 +1636,7 @@ Panel {
                       font.family: root.fontFamily
                       font.pixelSize: Style.font.body
                       color: root.foreground
-                      text: root.tr("cli.rowLabel", "Proton VPN CLI")
+                      text: root.tr("cli.rowLabel", "Proton CLI")
                     }
 
                     // Shrinks before the label does.
@@ -1689,7 +1690,7 @@ Panel {
                       font.family: root.fontFamily
                       font.pixelSize: Style.font.body
                       color: root.signOutConfirm ? root.urgent : root.foreground
-                      text: root.signOutConfirm ? root.tr("signout.ask", "Sign out?") : root.tr("account.rowLabel", "Proton VPN account")
+                      text: root.signOutConfirm ? root.tr("signout.ask", "Sign out?") : root.tr("account.rowLabel", "Proton account")
 
                       Text {
                         visible: root.signOutConfirm
