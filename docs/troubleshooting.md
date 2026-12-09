@@ -11,6 +11,8 @@ protonvpn countries list
 
 The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its recorded parser fixtures come from that version. An older CLI gets a warning to update the system, and a newer one a warning that it has not been tested yet. Neither blocks anything; malformed status output still activates the existing stale-state safety gate.
 
+**No command runs at all.** Every command goes through `/usr/bin/python3`. Install Python 3 with `sudo pacman -S python` if it is missing.
+
 **CLI not installed.** Choose **Install Proton VPN CLI** in the panel, or run `omarchy install app "Proton VPN CLI" proton-vpn-cli`. The bar tooltip reads “Proton VPN CLI not installed.”
 
 **Sign-in required.** Choose **Sign in** in the panel, or run `protonvpn signin USERNAME` in a terminal. With a security key, add `--totp` to use an authenticator code instead.
@@ -43,7 +45,7 @@ The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its reco
 
 **Hung command.** A watchdog stops a stuck process and marks its job timed out. Queued commands start once that process has exited, and its late output is ignored.
 
-**Update says it cannot fast-forward.** If you have not changed the checkout yourself, your copy predates a rewrite of this repository's history in September 2026. Remove the plugin and add it again; see [Uninstall](../README.md#uninstall) and [Install](../README.md#install).
+**Update says it cannot fast-forward.** If you have not changed the checkout yourself, your copy predates a rewrite of this repository's history in September 2026. Remove the plugin and add it again; see [Install, update, and remove](install.md).
 
 ## Limitations
 

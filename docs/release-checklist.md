@@ -57,5 +57,5 @@ Before tagging a release, load it in a real bar.
      from one updates the other.
 8. Every merge to `main` reaches installs, so any pull request that changes
    shipped code bumps the version: `manifest.json`, `VERSION` in `Model.js`, and
-   `CHANGELOG.md` together. After merging, date the changelog entry, then tag
-   that commit `v<version>`.
+   `CHANGELOG.md` together. Date the changelog entry in that pull request once
+   it is ready to merge, then tag the merge commit `v<version>`.
