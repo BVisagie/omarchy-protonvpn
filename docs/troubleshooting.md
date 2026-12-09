@@ -13,7 +13,7 @@ The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its reco
 
 **No command runs at all.** Every command goes through `/usr/bin/python3`. Install Python 3 with `sudo pacman -S python` if it is missing.
 
-**CLI not installed.** Choose **Install Proton VPN CLI** in the panel, or run `omarchy install app "Proton VPN CLI" proton-vpn-cli`. The bar tooltip reads “Proton VPN CLI not installed.”
+**Proton VPN CLI not installed.** Choose **Install Proton VPN CLI** in the panel, or run `omarchy install app "Proton VPN CLI" proton-vpn-cli`. The bar tooltip reads “Proton VPN CLI not installed.”
 
 **Sign-in required.** Choose **Sign in** in the panel, or run `protonvpn signin USERNAME` in a terminal. With a security key, add `--totp` to use an authenticator code instead.
 
@@ -23,7 +23,7 @@ The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its reco
 
 **Keyring or Secret Service failure.** The CLI could not read saved credentials from the session keyring. Unlock or restart the keyring, then run `protonvpn status` in a terminal. The widget reports this as a local session error, not as signed-out and not as a parser bug.
 
-**Daemon unavailable.** `proton-vpn-daemon` did not respond. Check the Proton CLI service, then refresh. This is a Proton CLI/service problem.
+**Daemon unavailable.** `proton-vpn-daemon` did not respond. Check the Proton VPN CLI service, then refresh. This is a Proton VPN CLI or service problem.
 
 **Connection timeout.** `Timed out after 10s waiting for event(s): CONNECTED` means the CLI reached Proton but the handshake did not finish. Retry or check the network. This is separate from the widget's command-queue watchdog.
 
@@ -35,7 +35,7 @@ The plugin needs CLI 1.1.1, the newest on Omarchy's package mirror, and its reco
 
 **"DNS goes to …, set system-wide."** A `DNS=` server in `resolved.conf` takes ordinary lookups: alongside the tunnel when it has `Domains=~.`, or instead of it when the tunnel does not claim them. Remove it, bind it to the tunnel (`DNS=10.2.0.1%proton0`), or reconnect so Proton sets its resolver again.
 
-**Check says "check failed".** pacman's `checkupdates` could not reach your Arch mirrors; Check's tooltip has its message. Retry once the network is up. The versions shown stay as they were: from the local package database, or from an earlier Check that worked. A scheduled check (`cliUpdateCheck`) that fails, for example offline or while Kill Switch blocks traffic, shows nothing and tries again an hour later.
+**Check says "check failed".** pacman's `checkupdates` could not reach your Arch mirrors; Check's tooltip has its message. Retry once the network is up. Any update already known stays as it was: from the local package database, or from an earlier Check that worked. A scheduled check (`cliUpdateCheck`) that fails, for example offline or while Kill Switch blocks traffic, shows nothing and tries again an hour later.
 
 **No notification about a CLI update.** A newer version is announced once, and only with `notifications` not `off`. If the panel was open when it was first found, it counts as announced. The local package database knows a newer version only after the system syncs it; turn on `cliUpdateCheck` or press **Check** to ask the mirrors.
 

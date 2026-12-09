@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 — 2026-12-09
+
+- Say each CLI fact once. The panel's last line names the installed CLI and nothing more ("Proton CLI 1.1.1-1 · Plugin 1.8.1 · <commit>"), the **Update Proton VPN CLI** row above CONNECT names the new version and is the one way to update, and SETTINGS says what the last check found ("Up to date", "Update available", or "Not checked") beside **Check**. 1.8.0 showed the versions on all three, with two Update buttons.
+- Give the Proton CLI and the Proton account rows of their own at the end of SETTINGS, each labelled like a setting, so **Check** no longer sits beside **Sign out** on one footer line. Sign out stays bordered like Check and turns red when the cursor reaches it.
+- Name the Proton CLI wherever the panel mentions it, rather than a bare "CLI", so it is clear which program is meant: "Proton CLI" on short labels, and "Proton VPN CLI" in sentences and on the install and update buttons.
+
 ## 1.8.0 — 2026-12-09
 
 - Show the Proton VPN CLI version on the panel's last line in every state, beside the plugin version: "CLI 1.1.1-1 · Plugin 1.8.0 · <commit>". When a newer CLI is known it reads "CLI 1.1.1-1 → 1.2.0-1" in the accent color, and an **Update Proton VPN CLI** row above CONNECT opens Omarchy's system update, so you no longer need to open SETTINGS for it.

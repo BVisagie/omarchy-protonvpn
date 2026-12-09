@@ -1315,7 +1315,9 @@ describe("CLI package version", () => {
     assert.deepEqual([mirror.latest, mirror.source, mirror.newer, mirror.status], ["1.0.6-1", "mirrors, checked just now", true, "Update available"])
     const none = Model.cliVersionInfo({ installed: "1.0.5-1", mirrorVersion: "", mirrorCheckedMs: now }, now)
     assert.equal(none.latest, "1.0.5-1")
-    assert.equal(Model.cliVersionInfo({ cliVersion: "1.0.5" }, now).status, "")
+    // Nothing to compare with yet, so the SETTINGS footer never shows a bare label.
+    assert.equal(Model.cliVersionInfo({ cliVersion: "1.0.5" }, now).status, "Not checked")
+    assert.equal(Model.cliVersionInfo({}, now).status, "")
   })
 })
 
@@ -1326,11 +1328,12 @@ describe("CLI update notice", () => {
   const newer = { installed: "1.1.1-1", latest: "1.1.2-1", newer: true }
   const ctx = { setting: "drops", openPanels: 0, notifiedVersion: "" }
 
-  it("writes the CLI half of the panel's last line with full package versions", () => {
+  it("writes the CLI half of the panel's last line with the installed version only", () => {
     assert.equal(Model.cliVersionText({ installed: "", latest: "", newer: false }), "")
-    assert.equal(Model.cliVersionText({ installed: "1.1.1-1", latest: "1.1.1-1", newer: false }), "CLI 1.1.1-1")
-    assert.equal(Model.cliVersionText(newer), "CLI 1.1.1-1 → 1.1.2-1")
-    assert.equal(Model.cliVersionText({ installed: "1.1.1-1", latest: "1.1.1-2", newer: true }), "CLI 1.1.1-1 → 1.1.1-2")
+    assert.equal(Model.cliVersionText(null), "")
+    assert.equal(Model.cliVersionText({ installed: "1.1.1-1", latest: "1.1.1-1", newer: false }), "Proton CLI 1.1.1-1")
+    // The Update row offers a newer one, so the last line does not repeat it.
+    assert.equal(Model.cliVersionText(newer), "Proton CLI 1.1.1-1")
   })
 
   it("reads stored versions and timestamps as untrusted", () => {

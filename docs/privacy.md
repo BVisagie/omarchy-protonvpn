@@ -25,7 +25,7 @@ Supervised by `scripts/run_bounded.py`, which caps output, enforces a deadline, 
 - `/usr/bin/git -c core.fsmonitor=false --no-optional-locks --git-dir=<plugin>/.git --work-tree=<plugin> status --porcelain=v2 --branch`, once when the plugin loads, a local read of the commit the plugin runs from, and whether its files changed, for the version line; it writes nothing and fails quietly outside a git checkout
 - `protonvpn` subcommands: `--help`, `status`, `connect`, `disconnect`, `countries list`, `cities list`, `config list`, `config set`, and `signout`
 - `/usr/bin/nmcli -t -e no -f NAME,TYPE,DEVICE,STATE,TIMESTAMP connection show --active`
-- `/usr/bin/pacman -Q proton-vpn-cli`, `/usr/bin/pacman -Sddp --print-format "%n %r %v" proton-vpn-cli`, and `/usr/bin/stat -c %Y /var/lib/pacman/sync/<repo>.db`, local reads of the installed and latest known CLI version, once when the plugin finds the CLI and then at most once a minute when the panel opens; after **Update**, `pacman -Q proton-vpn-cli` again every five seconds, for at most 15 minutes, until the installed version changes
+- `/usr/bin/pacman -Q proton-vpn-cli`, `/usr/bin/pacman -Sddp --print-format "%n %r %v" proton-vpn-cli`, and `/usr/bin/stat -c %Y /var/lib/pacman/sync/<repo>.db`, local reads of the installed and latest known CLI version, once when the plugin finds the CLI and then at most once a minute when the panel opens; after **Update Proton VPN CLI**, `pacman -Q proton-vpn-cli` again every five seconds, for at most 15 minutes, until the installed version changes
 - `/usr/bin/checkupdates --nocolor`, when you press **Check**, and with `cliUpdateCheck` on, at most once a day or a week; it asks your Arch mirrors in a temporary database of its own
 - `/usr/bin/ip -j route get 1.1.1.1`, `/usr/bin/ip -j -6 route get 2606:4700:4700::1111`, and `/usr/bin/resolvectl --json=short status`, local reads for the tunnel check, only while connected; `/usr/bin/busctl --system --json=short list` as well, only when IPv6 seems to leave outside the tunnel, to see whether Proton's firewall Kill Switch runs
 
@@ -38,7 +38,7 @@ Started directly and kept running while the widget is loaded, with its output re
 Started directly, only when you press the matching panel control:
 
 - `wl-copy` copies the suggested sign-in command
-- `omarchy-launch-floating-terminal-with-presentation omarchy-update` opens Omarchy's system update when you press **Update**
+- `omarchy-launch-floating-terminal-with-presentation omarchy-update` opens Omarchy's system update when you press **Update Proton VPN CLI**
 - `omarchy-install-app "Proton VPN CLI" proton-vpn-cli` opens Omarchy's installer in a floating terminal
 - `omarchy-launch-floating-terminal-with-presentation` with one fixed script, `read -rp 'Proton username: ' u && protonvpn signin -- "$u"`, for signing in. The script contains no values from the plugin.
 
