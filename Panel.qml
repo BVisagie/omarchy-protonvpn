@@ -261,7 +261,6 @@ Panel {
         if (signOutConfirm) footer = ["so-cancel", "so-confirm"]
         else {
           if (cliInfo.installed !== "") footer.push("cli-check")
-          if (cliInfo.newer) footer.push("cli-update")
           if (signOutAvailable) footer.push("signout")
         }
         if (footer.length > 0) rows.push(footer)
@@ -347,7 +346,7 @@ Panel {
     else if (focusSection === "ks-confirm") confirmKillSwitch()
     else if (focusSection === "trust") vpn.toggleTrustedNetwork(vpn.wifiName)
     else if (focusSection === "cli-check") vpn.checkCliUpdates()
-    else if (focusSection === "cli-update" || focusSection === "update-cli") vpn.updateSystem()
+    else if (focusSection === "update-cli") vpn.updateSystem()
     else if (focusSection === "signout") askSignOut()
     else if (focusSection === "so-cancel") cancelSignOut()
     else if (focusSection === "so-confirm") confirmSignOut()
@@ -601,7 +600,7 @@ Panel {
     else if (focusSection === "dns") scrollItemIntoView(dnsField)
     else if (focusSection === "ks-cancel" || focusSection === "ks-confirm") scrollItemIntoView(ksConfirm)
     else if (focusSection === "trust") scrollItemIntoView(trustRow)
-    else if (focusSection === "cli-check" || focusSection === "cli-update") scrollItemIntoView(cliFooter)
+    else if (focusSection === "cli-check") scrollItemIntoView(cliFooter)
     else if (focusSection === "signout") scrollItemIntoView(cliFooter)
     else if (focusSection === "so-cancel" || focusSection === "so-confirm") scrollItemIntoView(cliFooter)
     else if (focusSection.indexOf("config:") === 0) scrollItemIntoView(findSection(settingsBody, focusSection) || settingsBody)
@@ -1173,7 +1172,7 @@ Panel {
             visible: root.showUpdateCli
             width: parent.width
             title: root.tr("cli.updateRow", "Update Proton VPN CLI")
-            subtitle: root.tr("cli.updateRowHint", "%1 → %2 · Opens Omarchy's system update in a terminal.").arg(root.cliInfo.installed).arg(root.cliInfo.latest)
+            subtitle: root.tr("cli.updateRowAvailable", "Version %1 is available. Opens Omarchy's system update in a terminal.").arg(root.cliInfo.latest)
             tipText: root.tr("cli.updateTip", "Opens Omarchy's system update in a terminal. It updates every package, the Proton VPN CLI included.")
             sectionName: "update-cli"
             onActivated: vpn.updateSystem()
@@ -1602,9 +1601,11 @@ Panel {
               SwitchPair { leftKey: "port-forwarding"; rightKey: "moderate-nat" }
               SwitchPair { leftKey: "anonymous-crash-reports"; rightKey: "" }
 
-              // The CLI on one line: version and state, Check, Update when
-              // newer, and Sign out while disconnected. Signing out swaps the
-              // line for its confirm, so nothing grows.
+              // CLI updates on one line: what the last check found, Check, and
+              // Sign out while disconnected. The version itself is on the
+              // panel's last line and the Update row above CONNECT, so it is
+              // not repeated here. Signing out swaps the line for its confirm,
+              // so nothing grows.
               Item {
                 id: cliFooter
                 visible: root.cliInfo.installed !== "" || root.signOutAvailable || root.signOutConfirm
@@ -1639,7 +1640,7 @@ Panel {
                     color: root.signOutConfirm ? root.urgent : root.foreground
                     text: root.signOutConfirm
                       ? root.tr("signout.ask", "Sign out?")
-                      : (root.cliInfo.installed !== "" ? root.tr("cli.installedVersion", "Proton VPN CLI %1").arg(root.cliInfo.installed) : "")
+                      : (root.cliInfo.installed !== "" ? root.tr("cli.updatesLabel", "CLI updates") : "")
 
                     Text {
                       x: parent.contentWidth + Style.space(6)
@@ -1654,8 +1655,7 @@ Panel {
                       text: root.signOutConfirm
                         ? root.tr("signout.favoritesStay", "Favorites stay.")
                         : (vpn.cliCheckError !== "" ? "· " + root.tr("cli.checkFailedShort", "check failed")
-                          : (root.cliInfo.newer ? "→ " + root.cliInfo.latest
-                            : (root.cliInfo.status !== "" ? "· " + root.cliInfo.status : "")))
+                          : (root.cliInfo.status !== "" ? "· " + root.cliInfo.status : ""))
                     }
                   }
 
@@ -1672,19 +1672,6 @@ Panel {
                     foreground: root.foreground
                     fontFamily: root.fontFamily
                     onClicked: vpn.checkCliUpdates()
-                  }
-
-                  TipButton {
-                    visible: !root.signOutConfirm && root.cliInfo.newer
-                    bordered: true
-                    verticalPadding: Style.space(3)
-                    text: root.tr("cli.update", "Update")
-                    section: "cli-update"
-                    tip: root.tr("cli.updateTip", "Opens Omarchy's system update in a terminal. It updates every package, the Proton VPN CLI included.")
-                    hasCursor: root.cursorActive && root.focusSection === "cli-update"
-                    foreground: root.foreground
-                    fontFamily: root.fontFamily
-                    onClicked: vpn.updateSystem()
                   }
 
                   // Quiet until the cursor reaches it, then red: it is the one
@@ -1734,8 +1721,7 @@ Panel {
           }
 
           // Which CLI and plugin code run, for bug reports; shown in every
-          // state. The CLI half shrinks first and turns the accent colour
-          // when a newer CLI is known.
+          // state. The CLI half shrinks first.
           RowLayout {
             width: parent.width - Style.spacing.controlPaddingX
             spacing: Style.space(6)
@@ -1753,7 +1739,7 @@ Panel {
               elide: Text.ElideRight
               font.family: root.fontFamily
               font.pixelSize: Style.font.caption
-              color: root.cliInfo.newer ? Commons.Color.accent : root.dim
+              color: root.dim
               text: root.cliVersionLine
             }
 

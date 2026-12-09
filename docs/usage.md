@@ -4,7 +4,7 @@
 - **Right-click** connects or disconnects only while status is healthy and idle. Otherwise it opens the panel.
 - **Middle-click** refreshes when no Proton command is running.
 - The bar icon uses theme colors: connected is full strength, disconnected is dimmed, and degraded states add a warning badge. A slash marks disconnected or signed-out. Tooltip text names the current state.
-- The line at the foot of the panel names the Proton VPN CLI version, the plugin version and, in a git install, the commit it runs from, with ", modified" after local edits. Quote it in bug reports. When a newer CLI is known, the CLI part reads "CLI 1.1.1-1 → 1.2.0-1" in the accent color, and an **Update Proton VPN CLI** row above CONNECT opens Omarchy's system update.
+- The line at the foot of the panel names the Proton VPN CLI version, the plugin version and, in a git install, the commit it runs from, with ", modified" after local edits. Quote it in bug reports. When a newer CLI is known, an **Update Proton VPN CLI** row above CONNECT names it and opens Omarchy's system update.
 
 Inside the panel:
 
@@ -34,7 +34,7 @@ On Proton's free plan the CLI only connects to the fastest server. When `protonv
 
 While disconnected, the footer line of SETTINGS offers **Sign out**. Pressing it turns the line into a confirm, with Cancel selected; confirming runs `protonvpn signout`, which also clears the CLI's own settings. Favorites stay. Disconnect first if you are connected.
 
-The same footer line shows the installed Proton VPN CLI version, and the newer one when your package database knows it, or "Up to date" once it knows the latest; **Check**'s tooltip says how old that database is. It reads that locally. **Check** asks your Arch mirrors instead, through pacman's `checkupdates`, when you press it, or on the `cliUpdateCheck` schedule if you turn it on. When a newer version exists, **Update** here or **Update Proton VPN CLI** above CONNECT opens Omarchy's own system update in a terminal, which asks for your password there; Arch does not support updating one package alone, so the CLI updates with everything else. The panel then follows the installed version for up to 15 minutes and picks up the new CLI once the update lands.
+The same footer line, **CLI updates**, says what is known about a newer CLI: "Up to date", "Update available", or "Not checked" while nothing is known yet. It reads that from your local package database; **Check**'s tooltip says where the answer came from and how old it is. **Check** asks your Arch mirrors instead, through pacman's `checkupdates`, when you press it, or on the `cliUpdateCheck` schedule if you turn it on. When a newer version exists, **Update Proton VPN CLI** above CONNECT opens Omarchy's own system update in a terminal, which asks for your password there; Arch does not support updating one package alone, so the CLI updates with everything else. The panel then follows the installed version for up to 15 minutes and picks up the new CLI once the update lands.
 
 Hover a CONNECT or SETTINGS control, or move onto it with `j` / `k`, for a Proton-sourced tooltip. A setting's tooltip also says when it needs a new connection or a paid plan. That copy is paraphrased from Proton’s official support articles and the Linux CLI guide. It is not a substitute for those pages, and the widget does not fetch Proton’s website.
 

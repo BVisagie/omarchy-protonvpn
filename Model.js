@@ -1,6 +1,6 @@
 var PLUGIN_ID = "io.github.BVisagie.protonvpn"
 // tests/manifest.test.js keeps this equal to manifest.json's version.
-var VERSION = "1.8.0"
+var VERSION = "1.8.1"
 var CLI_PACKAGE = "proton-vpn-cli"
 // The CLI this plugin needs, and the newest it is tested with. Omarchy
 // installs from its own stable mirror, which can trail Arch's extra, so
@@ -2014,8 +2014,8 @@ function comparePackageVersions(left, right) {
   return r
 }
 
-// What the CLI row says. Latest comes from the mirrors when checked, else
-// from the local package database.
+// What is known about the CLI's version. Latest comes from the mirrors when
+// checked, else from the local package database.
 function cliVersionInfo(pkg, nowMs, loc) {
   var p = pkg || {}
   var installed = String(p.installed || p.cliVersion || "")
@@ -2033,21 +2033,18 @@ function cliVersionInfo(pkg, nowMs, loc) {
     latest: latest,
     source: source,
     newer: newer,
-    status: installed === "" ? "" : (latest === "" ? "" : (newer
+    status: installed === "" ? "" : (latest === "" ? say(loc, "cli.notChecked", "Not checked") : (newer
       ? say(loc, "cli.updateAvailable", "Update available")
       : say(loc, "cli.upToDate", "Up to date")))
   }
 }
 
-// The CLI half of the panel's last line: "CLI 1.1.1-1", or "CLI 1.1.1-1 →
-// 1.2.0-1" when a newer one is known. Full package versions, so a rebuild
-// (1.1.1-1 → 1.1.1-2) still reads as an update.
+// The CLI half of the panel's last line, "CLI 1.1.1-1": which CLI runs, with
+// its full package version. A newer one is offered by the row above CONNECT,
+// not here, so the line never repeats it.
 function cliVersionText(info, loc) {
-  var i = info || {}
-  var installed = String(i.installed || "")
-  if (installed === "") return ""
-  var text = fill(say(loc, "cli.footVersion", "CLI %1"), installed)
-  return i.newer === true && String(i.latest || "") !== "" ? text + " → " + String(i.latest) : text
+  var installed = String((info || {}).installed || "")
+  return installed === "" ? "" : fill(say(loc, "cli.footVersion", "CLI %1"), installed)
 }
 
 // The upstream part of a package version, without epoch or pkgrel.

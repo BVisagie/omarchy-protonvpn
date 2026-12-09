@@ -23,8 +23,10 @@ Before tagging a release, load it in a real bar.
      with ", modified" after you change a tracked file;
    - with `cliMirrorVersion` set to a newer version and `cliLastCheckMs` to
      the current time in milliseconds (`omarchy bar set … --json`), the foot
-     line shows "→ <version>", **Update Proton VPN CLI** appears above CONNECT
-     and is a cursor stop, and with the panel closed one notification arrives
+     line still shows only the installed version, **Update Proton VPN CLI**
+     appears above CONNECT naming the new version and is a cursor stop, the
+     SETTINGS footer reads "CLI updates · Update available" with no Update
+     button of its own, and with the panel closed one notification arrives
      and opens the panel on click; it does not repeat after a shell reload;
      remove `cliMirrorVersion`, `cliLastCheckMs`, and `cliNotifiedVersion`
      afterwards;

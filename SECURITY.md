@@ -22,4 +22,4 @@ This plugin:
 
 Parser failures and failed status probes retain the last known state as stale and disable VPN or configuration writes until a healthy probe succeeds.
 
-Please use GitHub's private vulnerability reporting when it is available, or contact the repository owner privately before public disclosure. Include the plugin version line from the foot of the panel ("CLI 1.1.1-1 · Plugin 1.8.0 · e991c06"), Omarchy version, Proton CLI package version, and a minimal reproduction with credentials and IP addresses removed.
+Please use GitHub's private vulnerability reporting when it is available, or contact the repository owner privately before public disclosure. Include the plugin version line from the foot of the panel ("CLI 1.1.1-1 · Plugin 1.8.1 · e991c06"), Omarchy version, Proton CLI package version, and a minimal reproduction with credentials and IP addresses removed.

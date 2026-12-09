@@ -263,6 +263,17 @@ describe("QML scheduler contract", () => {
     assert.match(panel, /id: updateCliRow\n\s*visible: root\.showUpdateCli/)
     assert.match(panel, /sectionName: "update-cli"\n\s*onActivated: vpn\.updateSystem\(\)/)
     assert.match(panel, /onShowUpdateCliChanged: ensureCursor\(\)/)
+    assert.match(panel, /subtitle: root\.tr\("cli\.updateRowAvailable", "Version %1 is available\. [^"]*"\)\.arg\(root\.cliInfo\.latest\)\n/)
+  })
+
+  it("says each CLI fact once: versions on the last line, Update above CONNECT, Check in SETTINGS", () => {
+    // The Update row is the one way to update; SETTINGS has no second button.
+    assert.equal((panel.match(/vpn\.updateSystem\(\)/g) || []).length, 2)
+    assert.doesNotMatch(panel, /"cli-update"/)
+    assert.doesNotMatch(panel, /cli\.installedVersion/)
+    assert.match(panel, /root\.tr\("cli\.updatesLabel", "CLI updates"\)/)
+    // The last line names the installed version in the dim colour, never the newer one.
+    assert.match(panel, /color: root\.dim\n\s*text: root\.cliVersionLine/)
     assert.match(panel, /function onCliPackageChanged\(\) \{ root\.ensureCursor\(\) \}/)
   })
 
