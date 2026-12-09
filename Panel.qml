@@ -104,7 +104,7 @@ Panel {
   readonly property bool signOutAvailable: view.state === Model.STATES.disconnected
   readonly property var statusLines: statusLineList()
   readonly property var cliInfo: Model.cliVersionInfo(vpn.cliPackage, Date.now() + nowTick, root.loc)
-  // A newer CLI is offered outside SETTINGS too, in every state with the CLI
+  // A newer CLI is offered above CONNECT, in every state with the CLI
   // installed: in a degraded one the update may be the fix.
   readonly property bool showUpdateCli: vpn.installed && cliInfo.newer && !vpn.actionBusy
   readonly property string cliVersionLine: vpn.installed ? Model.cliVersionText(cliInfo, root.loc) : ""

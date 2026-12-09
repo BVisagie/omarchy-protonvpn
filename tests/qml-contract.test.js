@@ -272,6 +272,9 @@ describe("QML scheduler contract", () => {
     assert.doesNotMatch(panel, /"cli-update"/)
     assert.doesNotMatch(panel, /cli\.installedVersion/)
     assert.match(panel, /root\.tr\("cli\.updatesLabel", "CLI updates"\)/)
+    // The footer says what the check found, not which version is newer.
+    assert.match(panel, /: \(root\.cliInfo\.status !== "" \? "· " \+ root\.cliInfo\.status : ""\)\)/)
+    assert.doesNotMatch(panel, /→/)
     // The last line names the installed version in the dim colour, never the newer one.
     assert.match(panel, /color: root\.dim\n\s*text: root\.cliVersionLine/)
     assert.match(panel, /function onCliPackageChanged\(\) \{ root\.ensureCursor\(\) \}/)

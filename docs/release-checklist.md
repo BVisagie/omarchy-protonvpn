@@ -34,7 +34,7 @@ Before tagging a release, load it in a real bar.
      `protonvpn config list`;
    - QUICK CONNECT lists favorites and recents by full name, and `f` stars a row;
    - SETTINGS fits without scrolling in a usual state (connected, five QUICK
-     CONNECT rows), and the footer shows the CLI version;
+     CONNECT rows), and its footer reads "CLI updates" with a status;
    - a desktop notification arrives when the tunnel goes down while the panel is
      closed (only when it is safe to drop the VPN);
    - `omarchy-shell io.github.BVisagie.protonvpn statusJson` prints JSON, and
